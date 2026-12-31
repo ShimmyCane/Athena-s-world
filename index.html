@@ -1221,9 +1221,11 @@
       const body = $('levelBody');
       body.replaceChildren(el('p', 'bank'));
       if (!round) {
+        setNoteContext('Learning center · start', 'learn');
         body.append(el('p', '', 'Answer the questions. Each right answer earns credits: 1 point for a question, 2 for a bonus question, 5 for a challenge. A right answer after a retry earns half, rounded up.'));
         body.append(choiceBtn('▶ Start a round', () => { newRound(); renderLearn(); }));
       } else if (round.done) {
+        setNoteContext('Learning center · round over', 'learn/done');
         body.append(el('p', '', `Round over. You scored ${round.earned} of ${round.total} points, so ${round.earned} credits.`));
         body.append(choiceBtn('▶ Another round', () => { newRound(); renderLearn(); }));
       } else {
@@ -1349,6 +1351,7 @@
       const body = $('levelBody');
       body.replaceChildren(el('p', 'bank'));
       if (!jobView) {
+        setNoteContext('Get a job · job board', 'jobs');
         body.append(el('p', '', 'Look at the jobs. Tap one to find out more.'));
         const grid = el('div', 'jobGrid');
         JOBS.forEach(j => {
