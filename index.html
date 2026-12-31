@@ -6,7 +6,7 @@
   <title>Athena's world</title>
   <style>
     :root {
-      --paper: #FFF9EE;
+      --paper: #FFF8EA;
       --ink: #3b3a4a;
       --peach: #F9C8A8;
       --mint: #CDEFE0;
@@ -560,6 +560,7 @@
       <label>Version log</label>
       <div>Now on version <span id="version"></span></div>
       <ul>
+        <li><b>2.3.1</b> Questions reviewed and some reworded. 🚩 Flag a question to note it for later; notes now record the screen, question and progress. A job trophy needs all five harder questions right first time. The first-pass choices are mixed up.</li>
         <li><b>2.3.0</b> Hired jobs offer five harder questions (🏆 Harder questions). Answer all five first time to win a job trophy: a small spinning 3-D object for the job. It goes in the bag, so any house can show it. Job questions now live in bank/jobs_round1.json.</li>
         <li><b>2.2.5</b> Job questions checked and corrected: one question had two right answers, a few tips were wrong or unclear, and one job person had a food for a name.</li>
         <li><b>2.2.4</b> Every job has steps now (37 jobs). Finishing a job pays a first day's wages (🪙 10). Outside things can be put on from the room view: tap a wall. A window on a wall shows from outside. Two more moving things: a rocking horse and a pinwheel.</li>
@@ -613,14 +614,14 @@
     <button class="btn ghost" id="panelBack" type="button">🏠 Back to front page</button>
   </section>
 
-  <script src="lib/three.min.js"></script>
-  <script src="models.js"></script>
-  <script src="world3d.js"></script>
-  <script src="content.js"></script>
-  <script src="people.js"></script>
+  <script src="lib/three.min.js?v=2.3.1"></script>
+  <script src="models.js?v=2.3.1"></script>
+  <script src="world3d.js?v=2.3.1"></script>
+  <script src="content.js?v=2.3.1"></script>
+  <script src="people.js?v=2.3.1"></script>
   <script>
     // ---- Places, rooms and players. Edit these lists to change the game. ----
-    const VERSION = '2.3.0';
+    const VERSION = '2.3.1';
     // A place is a little world (ground) with one or more rooms. A room has a look (theme) and the things it needs.
     // cx, cz: where the room sits on the island; y: how high its floor is (the treehouse is up a tree).
     // The things are in models.js (ITEMS).
@@ -698,6 +699,11 @@
     function setNoteContext(label, item) {
       noteWhere = { page: 'index.html', item: item || '', label: player().name + ' · ' + label };
     }
+    // One tap on a question saves a note saying which one, so it can be fixed later
+    function flagBtn(shown) {
+      const b = choiceBtn('🚩 Flag this', () => { saveNote('🚩 Flagged: ' + shown); b.textContent = '🚩 Flagged, thank you'; b.disabled = true; });
+      return b;
+    }
     function renderNotes() {
       const filter = $('noteFilter').value;
       const list = $('noteList');
@@ -716,15 +722,20 @@
       const box = $('noteText');
       const text = box.value.trim();
       if (!text) return;
+      box.value = '';
+      saveNote(text);
+    }
+    function saveNote(text) {
+      const done = PLACES.filter(placeDone).length;
+      const progress = ` [places ${done}/${PLACES.length}, jobs ${hired.length}, credits ${credits}]`;
       notes.push({
         id: 'n-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
         at: new Date().toISOString(),
         status: 'open',
         text: text,
-        where: noteWhere,
+        where: { ...noteWhere, label: noteWhere.label + progress },
         version: VERSION
       });
-      box.value = '';
       saveNotes();
       renderNotes();
       pushNote(notes[notes.length - 1]);
@@ -1220,6 +1231,7 @@
         const kind = { core: 'Question', bonus: 'Bonus', challenge: 'Challenge' }[q.section];
         body.append(el('p', 'topic', `${kind} · ${q.points} point${q.points > 1 ? 's' : ''} · ${round.i + 1} of ${round.qs.length}`));
         body.append(el('p', 'question', q.question_text));
+        setNoteContext(`Learning center · ${q.id} · ${round.i + 1} of ${round.qs.length}`, `learn/${q.id}`);
         q.order.forEach(c => {
           const b = choiceBtn(c, () => answerQuestion(c));
           b.disabled = round.answered;
@@ -1229,6 +1241,7 @@
         if (round.answered) {
           body.append(choiceBtn(round.i + 1 < round.qs.length ? 'Next ➜' : 'See my score', nextQuestion));
         }
+        body.append(flagBtn(q.question_text));
       }
       renderBank();
     }
@@ -1354,6 +1367,8 @@
       const job = JOBS.find(j => j.id === jobView.id);
       const S = JOB_STEPS[job.id];
       const v = jobView;
+      const at = v.stage === 'learn' || v.stage === 'quiz' || v.stage === 'harder' ? ' ' + (v.i + 1) : '';
+      setNoteContext(`${job.name} · ${v.stage}${at}`, `job/${job.id}/${v.stage}${at.trim() && '/' + at.trim()}`);
       if (v.stage === 'card') {
         const pic = el('div', 'personPic');
         pic.innerHTML = window.personSVG ? personSVG(job) : (job.person || job.icon);
@@ -1377,6 +1392,7 @@
           if (v.i >= S.learn.length) { v.stage = 'quiz'; v.i = 0; v.order = S.quiz.map(q => shuffled(q.choices)); v.tried = false; v.answered = false; v.hint = ''; }
           renderJobs();
         }));
+        body.append(flagBtn(page.text));
       } else if (v.stage === 'quiz') {
         const q = S.quiz[v.i];
         body.append(el('p', 'topic', `Quiz · question ${v.i + 1} of ${S.quiz.length}`), el('p', '', q.q));
@@ -1393,6 +1409,7 @@
             renderJobs();
           }));
         }
+        body.append(flagBtn(q.q));
       } else if (v.stage === 'challenge') {
         const C = S.challenge;
         body.append(el('p', '', C.scene), el('p', 'topic', 'Ask a real person who does this job:'), el('p', '', C.question));
@@ -1408,29 +1425,39 @@
           if (!v.pick) { v.hint = 'Pick one choice first.'; renderJobs(); return; }
           answers[job.id] = { pick: v.pick, text: (v.text || '').slice(0, 500) };
           saveGame();
-          v.stage = 'task'; v.hint = ''; renderJobs();
+          v.stage = 'task'; v.hint = ''; v.order = shuffled(S.task.choices); renderJobs();
         }));
+        body.append(flagBtn(C.scene + ' ' + C.question));
       } else if (v.stage === 'task') {
         const T = S.task;
         body.append(el('p', '', T.prompt));
-        T.choices.forEach(c => body.append(choiceBtn(c, () => {
+        v.order.forEach(c => body.append(choiceBtn(c, () => {
           if (c !== T.a) { v.hint = 'Not that one. Try another.'; renderJobs(); return; }
           v.stage = 'hired'; v.hint = ''; renderJobs();
         })));
-        body.append(el('p', 'feedback', v.hint || ''));
+        body.append(el('p', 'feedback', v.hint || ''), flagBtn(T.prompt));
       } else if (v.stage === 'harder') {
         // Harder questions: optional, after the job is finished. Five in a row (first try each) win the job's trophy.
         const Q = S.harder[v.i];
         body.append(el('p', 'bank', `Harder question ${v.i + 1} of ${S.harder.length}`));
         body.append(el('p', 'question', Q.q));
-        Q.choices.forEach(c => body.append(choiceBtn(c, () => {
-          if (c !== Q.a) { v.hint = 'Not that one. Try another.'; renderJobs(); return; }
-          v.i++;
-          v.hint = 'Right! ' + Q.why;
-          if (v.i >= S.harder.length) { v.stage = 'trophy'; v.hint = ''; }
-          renderJobs();
-        })));
-        body.append(el('p', 'feedback', v.hint || ''));
+        Q.choices.forEach(c => {
+          const b = choiceBtn(c, () => {
+            if (c !== Q.a) { v.clean = false; v.out.push(c); v.hint = 'Not that one. I crossed it off. Read the question again.'; renderJobs(); return; }
+            v.i++;
+            v.out = [];
+            v.hint = 'Right! ' + Q.why;
+            if (v.i >= S.harder.length) { v.stage = v.clean ? 'trophy' : 'retry'; v.hint = ''; }
+            renderJobs();
+          });
+          b.disabled = v.out.includes(c);
+          if (b.disabled) b.style.textDecoration = 'line-through';
+          body.append(b);
+        });
+        body.append(el('p', 'feedback', v.hint || ''), flagBtn(Q.q));
+      } else if (v.stage === 'retry') {
+        body.append(el('p', '', 'You finished all five! To win the trophy, get all five right on the first try.'), harderBtn(v, job));
+        body.append(choiceBtn('⬅ Back to the job board', () => { jobView = null; renderJobs(); }));
       } else if (v.stage === 'trophy') {
         const tid = 'trophy-' + job.id;
         if (!bag.includes(tid)) { addToBag(tid); fanfare(); }
@@ -1453,13 +1480,14 @@
     // The harder-questions button for a hired job; once the trophy is in the bag, it says so
     function harderBtn(v, job) {
       if (bag.includes('trophy-' + job.id)) return el('p', 'feedback', `🏆 You won the ${ITEMS['trophy-' + job.id].label}. Find it in the bag.`);
-      return choiceBtn('🏆 Harder questions (5)', () => { v.stage = 'harder'; v.i = 0; v.hint = ''; renderJobs(); });
+      return choiceBtn('🏆 Harder questions (5)', () => { v.stage = 'harder'; v.i = 0; v.hint = ''; v.clean = true; v.out = []; renderJobs(); });
     }
 
     const LOCK_HINT = { shops: 'Finish the first place to open', jobs: 'Finish all the places to open' };
     // The front page: a small room and the sections as tabs
     function goLanding() {
       activeLevel = 'landing';
+      setNoteContext('Front page', 'front');
       $('panel').hidden = true;
       $('app').hidden = true;
       $('landing').hidden = false;
@@ -1471,6 +1499,7 @@
       const L = LEVELS.find(l => l.id === id);
       activeLevel = id;
       $('landing').hidden = true;
+      setNoteContext(id === 'home' ? ROOMS[roomId].name : L.name, id === 'home' ? roomId : id);
       if (id === 'home') {
         $('panel').hidden = true;
         $('app').hidden = false;

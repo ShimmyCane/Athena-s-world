@@ -1,6 +1,6 @@
 # Athena's world — brief
 
-Updated 2026-12-31. Version 2.3.0. Design history is in `../schematic.md` and `../convo/`.
+Updated 2026-12-31. Version 2.3.1. Design history is in `../schematic.md` and `../convo/`.
 
 ## What it is now
 - A decorating game in plain HTML, CSS and JS. No build step. Three.js r128 is vendored.
@@ -17,30 +17,21 @@ Updated 2026-12-31. Version 2.3.0. Design history is in `../schematic.md` and `.
 - Job content lives twice: `bank/jobs_round1.json` and `JOB_STEPS` in `content.js`. Change both.
 
 ## Checked on 2026-12-31
-- `index.html` and `v1/index.html` from `file://` in headless Chromium at 390, 768 and 1180 px wide: page loads, no console errors, no horizontal scroll. Nothing was played.
+- 2.3.1 in headless Chromium: all 37 jobs run from Apply to trophy; a wrong tap crosses the choice off and withholds the trophy; a flag saves a note. No errors.
+- `index.html` and `v1/index.html` from `file://` in headless Chromium at 390, 768 and 1180 px wide: page loads, no console errors, no horizontal scroll.
 - Counts above match `content.js`. All 37 jobs are identical in the two copies. 37 audio clips are present.
 - Family database: all 9 rows in `athena_notes` are done, and `mc_repo_notes` has no tickets for this repo.
 
-## Not verified
-- iPad: partly tested at 2.0.0 only.
-- Job steps: the 34 added in 2.2.4 had not been played through; no teacher or real worker has checked any.
-- Saving a game through a real family sign-in.
-- The live GitHub Pages site (not opened in this check).
-
 ## Open issues (2026-12-31)
-Bugs, confirmed, not fixed:
-1. **Trophy after wrong answers.** The schematic says five right answers on the first try each. The code counts any answer that is right in the end. Run in the game: 10 wrong taps, trophy still won.
-2. **First-pass task is guessable.** The right answer is the first choice in all 37 jobs, and `index.html` does not shuffle task choices.
-3. **Harder questions give no hint.** The schematic says a wrong try shows a hint. It shows only "Not that one. Try another."
+Questions are fixed as they come up in play: read the open rows in `athena_notes` (🚩 flags and typed notes; the label says where and how far along). The owner does not do a full read-through.
 
-To decide:
-- The same 30 dessert questions can be replayed for up to 41 credits a round, with no limit.
-- `convo v1.0`: is 60 right for the windmill, are more moving things wanted, should a bigger room stay at 40?
+Decisions left as they are:
+- The 30 dessert questions can be replayed with no limit.
+- `convo v1.0` (windmill price, more moving things, bigger-room price) is unanswered.
 
-To check by hand:
-- Play through the job steps on the iPad (only partly tested at 2.0.0).
-- Have a teacher or real worker check the job questions.
-- A real family sign-in saving a game, and the live Pages site.
+Not checked:
+- iPad play, a real family sign-in saving notes, the live Pages site.
+- No teacher or real worker has checked the questions. Claude reviewed them all on 2026-12-31.
 
 Minor:
 - Comments and registry text in `supabase/001_athena_family.sql` predate V2 (one family save, repo `ShimmyCane/Index`). The nursery's Supabase notes say the live registry was corrected.

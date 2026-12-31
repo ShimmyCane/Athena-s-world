@@ -153,7 +153,7 @@ const QUESTIONS = [
     "question_text": "Ice cream is made by freezing a sweet cream mixture while doing what?",
     "choices": [
       "Stirring it",
-      "Shaking it still",
+      "Shaking it just once",
       "Heating it to boiling",
       "Leaving it alone"
     ],
@@ -688,14 +688,14 @@ const QUESTIONS = [
     "source_authority": "Baking basics (general cooking knowledge)",
     "question_text": "Which two steps together make homemade ice cream smoother and less icy?",
     "choices": [
-      "Churn while it freezes, and add a little sugar or alcohol to keep ice crystals small",
+      "Churn it while it freezes, and add a little sugar to keep ice crystals small",
       "Freeze it still and never stir it",
       "Add extra water and freeze it solid",
       "Heat it to boiling before freezing"
     ],
-    "correct_answer": "Churn while it freezes, and add a little sugar or alcohol to keep ice crystals small",
+    "correct_answer": "Churn it while it freezes, and add a little sugar to keep ice crystals small",
     "accepted_answers": [],
-    "explanation": "Churning breaks up ice crystals, and sugar or alcohol lowers the freezing point, so fewer large icy crystals form.",
+    "explanation": "Churning breaks up ice crystals, and sugar stops it freezing so hard, so fewer large icy crystals form.",
     "traps": [
       "Standing still freezing makes icier ice cream."
     ],
@@ -1293,12 +1293,12 @@ const JOB_STEPS = {
       {
         "q": "A painting looks flat. What could an artist add to make it look deeper?",
         "choices": [
-          "Darker colours in the back and lighter ones in front",
+          "Paler, softer colours far away and stronger colours in front",
           "More white over everything",
           "Only one colour"
         ],
-        "a": "Darker colours in the back and lighter ones in front",
-        "why": "Dark and light shades make things look near or far away."
+        "a": "Paler, softer colours far away and stronger colours in front",
+        "why": "Far-away things look paler and softer, so this makes a picture look deep."
       },
       {
         "q": "Why do artists look at a real object before painting it?",
@@ -2075,14 +2075,14 @@ const JOB_STEPS = {
     },
     "harder": [
       {
-        "q": "A dog eats chocolate. What should the vet tell the owner?",
+        "q": "A dog eats chocolate. What should the owner do?",
         "choices": [
-          "Chocolate is good for dogs",
-          "Call the vet straight away, chocolate can make dogs very ill",
+          "Give the dog some more",
+          "Call the vet straight away",
           "Wait and see for a week"
         ],
-        "a": "Call the vet straight away, chocolate can make dogs very ill",
-        "why": "Chocolate is toxic to dogs, so a quick call to the vet is vital."
+        "a": "Call the vet straight away",
+        "why": "Chocolate can make dogs very ill, so a quick call matters."
       },
       {
         "q": "A cat won't eat for two days. What is the best next step?",
@@ -2279,12 +2279,12 @@ const JOB_STEPS = {
       }
     ],
     "challenge": {
-      "scene": "There is smoke in a house, and a child is in an upstairs room.",
-      "question": "Ask a firefighter: what are some ways to get the child out safely?",
+      "scene": "There is smoke at home, and your pet is still inside.",
+      "question": "Ask a firefighter: what should a child do to stay safe and get help?",
       "choices": [
-        "Crawl low under the smoke and call out to the child",
-        "Run up the stairs through thick smoke",
-        "Wait until the smoke goes away"
+        "Get out, stay out and tell a firefighter where the pet is",
+        "Go back in to look for the pet",
+        "Hide and wait for the smoke to go away"
       ],
       "starter": "I would ___ because ___."
     },
@@ -2403,11 +2403,11 @@ const JOB_STEPS = {
     "task": {
       "prompt": "First pass: what should a lost child do?",
       "choices": [
-        "Stay where they are and find a grown-up in uniform",
+        "Stay where they are and ask a police officer or shop worker for help",
         "Walk off to find home alone",
         "Hide in a clothes shop"
       ],
-      "a": "Stay where they are and find a grown-up in uniform"
+      "a": "Stay where they are and ask a police officer or shop worker for help"
     },
     "harder": [
       {
@@ -2506,7 +2506,7 @@ const JOB_STEPS = {
       "scene": "A soup is too salty, and the customers are waiting.",
       "question": "Ask a chef: what are some ways to fix the soup?",
       "choices": [
-        "Add water or potato to soak up some salt",
+        "Add more water and unsalted vegetables",
         "Serve it anyway without a word",
         "Add more salt to hide it"
       ],
@@ -2963,11 +2963,11 @@ const JOB_STEPS = {
     "task": {
       "prompt": "First pass: what should a zookeeper do before going near a big animal?",
       "choices": [
-        "Check that it is safe and ask a grown-up",
+        "Check that it is safe and tell another keeper",
         "Feed it a sweet",
         "Climb into its home"
       ],
-      "a": "Check that it is safe and ask a grown-up"
+      "a": "Check that it is safe and tell another keeper"
     },
     "harder": [
       {
@@ -3138,7 +3138,7 @@ const JOB_STEPS = {
     "learn": [
       {
         "emoji": "🚀",
-        "text": "Astronauts fly to space in a rocket. They float because they are always falling round the Earth, so nothing pulls them down to the floor."
+        "text": "Astronauts fly to space in a rocket. They float because they and their spaceship are falling round the Earth together."
       },
       {
         "emoji": "🛰️",
@@ -3198,21 +3198,21 @@ const JOB_STEPS = {
         "q": "An astronaut's suit has a small leak. What is the most important thing to do?",
         "choices": [
           "Take the suit off to look",
-          "Follow the checklist and fix or seal the leak right away",
+          "Tell the team and go back inside right away",
           "Ignore it, it is only small"
         ],
-        "a": "Follow the checklist and fix or seal the leak right away",
-        "why": "Even a small leak must be fixed to keep the astronaut safe."
+        "a": "Tell the team and go back inside right away",
+        "why": "Even a small leak matters, so the astronaut tells the team and gets inside."
       },
       {
         "q": "Why do astronauts exercise every day in space?",
         "choices": [
           "To grow taller",
-          "Muscles and bones get weaker without gravity pulling on them",
+          "Floating is so easy that muscles and bones get weaker",
           "Because space is cold"
         ],
-        "a": "Muscles and bones get weaker without gravity pulling on them",
-        "why": "Without gravity, muscles and bones weaken, so exercise helps."
+        "a": "Floating is so easy that muscles and bones get weaker",
+        "why": "When you float, muscles and bones do less work, so exercise helps."
       },
       {
         "q": "How do astronauts sleep when they float?",
@@ -3290,7 +3290,7 @@ const JOB_STEPS = {
       "scene": "A ball rolls into the road in front of the bus.",
       "question": "Ask a bus driver: what are some ways to stay safe?",
       "choices": [
-        "Slow down, keep watch and stop if a child runs out",
+        "Slow down, stop and watch for a child running after it",
         "Speed up to get past it",
         "Honk and keep going"
       ],
@@ -3439,14 +3439,14 @@ const JOB_STEPS = {
         "why": "Brakes must work to stop safely."
       },
       {
-        "q": "What does an amber light mean for a train driver?",
+        "q": "What does a yellow light mean for a train driver?",
         "choices": [
           "Turn the train around",
           "Get ready to stop",
           "Go as fast as you can"
         ],
         "a": "Get ready to stop",
-        "why": "Amber means prepare to stop at the next signal."
+        "why": "Yellow means get ready to stop at the next signal."
       },
       {
         "q": "A passenger falls ill on a long train journey. What should the driver do?",
@@ -3461,12 +3461,12 @@ const JOB_STEPS = {
       {
         "q": "Why do train drivers keep to the timetable?",
         "choices": [
-          "So trains do not crash into each other and passengers reach places safely",
+          "So people arrive when expected and trains fit together on the line",
           "So trains can race",
           "So the timetable stays neat"
         ],
-        "a": "So trains do not crash into each other and passengers reach places safely",
-        "why": "Keeping to the timetable keeps trains apart on the track."
+        "a": "So people arrive when expected and trains fit together on the line",
+        "why": "Many trains share the track, so each one has its own time."
       }
     ]
   },
@@ -3962,7 +3962,7 @@ const JOB_STEPS = {
       "scene": "A family wants a photo, but the sun is very bright and the faces look dark.",
       "question": "Ask a photographer: what are some ways to make a better photo?",
       "choices": [
-        "Move into the shade, or turn so the sun is behind you",
+        "Move everyone into the shade, where the light is soft",
         "Stand right in the sun",
         "Take the photo with your eyes closed"
       ],
@@ -4615,7 +4615,7 @@ const JOB_STEPS = {
         "q": "What do electricians do before touching a wire?",
         "choices": [
           "Switch off the power",
-          "Lick it",
+          "Pull on it",
           "Shout at it"
         ],
         "a": "Switch off the power"
@@ -4634,8 +4634,8 @@ const JOB_STEPS = {
       "scene": "A lamp in the house keeps flickering, and it is getting dark.",
       "question": "Ask an electrician: what are some ways to find out why?",
       "choices": [
-        "Check the bulb and get an electrician to look at the wiring",
-        "Put your fingers in the socket to see",
+        "Switch it off and ask a grown-up to call an electrician",
+        "Keep tapping the lamp until it stops",
         "Ignore it and keep the lamp on"
       ],
       "starter": "I would ___ because ___."
@@ -4644,8 +4644,8 @@ const JOB_STEPS = {
       "prompt": "First pass: what should you do before you change a light bulb?",
       "choices": [
         "Switch the lamp off and let it cool",
-        "Pour water on it",
-        "Put a fork in the socket"
+        "Leave it on while you change it",
+        "Pull the lamp along by its wire"
       ],
       "a": "Switch the lamp off and let it cool"
     },
@@ -4681,13 +4681,13 @@ const JOB_STEPS = {
         "why": "A blown fuse is a warning that something is overloaded or faulty."
       },
       {
-        "q": "Why do electricians wear rubber gloves?",
+        "q": "Why do electricians wear special rubber gloves?",
         "choices": [
-          "To stop electricity passing through the body",
+          "To help stop electricity getting into the body",
           "To grip tools better",
           "To keep hands warm"
         ],
-        "a": "To stop electricity passing through the body",
+        "a": "To help stop electricity getting into the body",
         "why": "Rubber does not conduct electricity, so it protects the hands."
       },
       {
@@ -4695,7 +4695,7 @@ const JOB_STEPS = {
         "choices": [
           "Turn off the power and get an electrician to check it",
           "Turn it on and off quickly",
-          "Touch it to see if it is still hot"
+          "Cover it with tape"
         ],
         "a": "Turn off the power and get an electrician to check it",
         "why": "A hot switch can be dangerous, so the power needs to go off and a professional should check it."
@@ -4793,14 +4793,14 @@ const JOB_STEPS = {
         "why": "Explaining and letting them see helps them feel safe."
       },
       {
-        "q": "Why do hairdressers check the hair is dry before cutting?",
+        "q": "Why do hairdressers take care when cutting wet hair?",
         "choices": [
-          "Dry hair is faster to sweep up",
+          "Wet hair cannot be combed",
           "Wet hair is too heavy to cut",
-          "Wet hair stretches, so the cut might end up shorter than planned"
+          "Wet hair stretches, so it looks shorter when it dries"
         ],
-        "a": "Wet hair stretches, so the cut might end up shorter than planned",
-        "why": "Hair stretches when wet, so a cut on wet hair can be too short."
+        "a": "Wet hair stretches, so it looks shorter when it dries",
+        "why": "Wet hair springs up as it dries, so hairdressers leave a little extra."
       },
       {
         "q": "What does a hairdresser use to thin out hair?",

@@ -1,6 +1,6 @@
 # Athena's world — Schematic
 
-**Status:** V2 (2.3.0): Home decor is a 3-D world with places, players and an outside view. Partly tested on iPad (2.0.0).
+**Status:** V2 (2.3.1): Home decor is a 3-D world with places, players and an outside view. Partly tested on iPad (2.0.0).
 **Owner:** Jimmy
 **Platform:** iPad web app, landscape first (portrait stacks the room above the buttons)
 **Conversations:** `convo/convo v0.1.md` (questions), `convo/convo v0.2.md` (visibility answers), `convo/convo v0.3.md` (purpose, MVP, assumptions), `convo/convo v0.4.md` (five houses, ready pop-up, open questions)
@@ -139,7 +139,7 @@ Levels 2–4 open as placeholder screens for now. Lock rules are a suggestion, s
 ## Job questions and trophies (2.3.0)
 
 - **Questions live in `bank/jobs_round1.json`**, like the test bank. `content.js` holds the same data (`JOB_STEPS`); keep the two in step. Each job has `learn`, `quiz`, `challenge`, `task`, and `harder`.
-- **Harder questions:** after a job is hired, 🏆 Harder questions (5) opens. Five multiple-choice questions at about the level of the challenge. A wrong try shows a hint; each right answer shows why it is right. Five right answers (first try each) win the job's trophy.
+- **Harder questions:** after a job is hired, 🏆 Harder questions (5) opens. Five multiple-choice questions at about the level of the challenge. A wrong try crosses that choice off; each right answer shows why it is right. After a wrong try she can finish, then run the five again for the trophy (2.3.1). Five right answers (first try each) win the job's trophy.
 - **Trophies:** a small gold-plinth 3-D object for each job (the job or its stereotype, for example an apple for a teacher, a helmet for a firefighter), turning slowly. The trophy goes in the bag, so any house can show it, and it stays once won. Built in `models.js` (`TROPHY_PROP`). Ids are `trophy-<job>`.
 - **Pay:** the first hire pays 🪙 10 (2.2.4).
 
@@ -158,6 +158,12 @@ Source: `athena_notes` in the Family database. All 9 notes are now done (2.2.1 t
 - **Job audio:** all 37 job descriptions are spoken (Kokoro English voice `af_heart`). Clips are in `audio/jobs/`, made by `tools/make_audio.py`. Each job card has a 🔊 Listen button. (2.2.3)
 
 **How to make more audio:** write a JSON list of `{"id", "text"}` and run `python3 -I tools/make_audio.py --model <model folder> --manifest <file>`. The model files stay outside the repo; setup steps are in the script's header.
+
+## Flags and review (2.3.1)
+
+- Every question and learn page has 🚩 **Flag this**. One tap saves a note with the text, the player, the job or question, and progress (places, jobs, credits).
+- Questions are fixed from flags and notes as they come up in play, not by a full read-through by the owner.
+- Claude reviewed all job and dessert questions on 2026-12-31 and reworded the wrong or unsafe ones. No teacher or real worker has checked them.
 
 ## Open
 
