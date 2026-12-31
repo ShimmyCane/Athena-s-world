@@ -128,7 +128,6 @@ Levels 2–4 open as placeholder screens for now. Lock rules are a suggestion, s
 - `people.js` — drawn placeholder faces for the job people.
 - `lib/three.min.js` — Three.js r128 (MIT, licence beside it).
 - `v1/` — V1, archived.
-- `mockups/` — pages to see the project at a glance: `index.html` (front page with links), `project-map.html` (every file and what it is for), `game-flow.html` (the steps of play, with a picture of the room).
 - `jobs.md` — the 37 jobs to explore, with the job flow.
 - `convo/` — Q&A history, one file per round, never compacted (convo v0.6 holds the level plan).
 - `bank/` — question banks (desserts, jobs).

@@ -27,11 +27,22 @@ Updated 2026-12-31. Version 2.3.0. Design history is in `../schematic.md` and `.
 - Saving a game through a real family sign-in.
 - The live GitHub Pages site (not opened in this check).
 
-## Known gaps
-- `mockups/` still describes V1 (white room, locked houses) and links to convo v0.3 as the questions page.
+## Open issues (2026-12-31)
+Bugs, confirmed, not fixed:
+1. **Trophy after wrong answers.** The schematic says five right answers on the first try each. The code counts any answer that is right in the end. Run in the game: 10 wrong taps, trophy still won.
+2. **First-pass task is guessable.** The right answer is the first choice in all 37 jobs, and `index.html` does not shuffle task choices.
+3. **Harder questions give no hint.** The schematic says a wrong try shows a hint. It shows only "Not that one. Try another."
+
+To decide:
+- The same 30 dessert questions can be replayed for up to 41 credits a round, with no limit.
+- `convo v1.0`: is 60 right for the windmill, are more moving things wanted, should a bigger room stay at 40?
+
+To check by hand:
+- Play through the job steps on the iPad (only partly tested at 2.0.0).
+- Have a teacher or real worker check the job questions.
+- A real family sign-in saving a game, and the live Pages site.
+
+Minor:
 - Comments and registry text in `supabase/001_athena_family.sql` predate V2 (one family save, repo `ShimmyCane/Index`). The nursery's Supabase notes say the live registry was corrected.
 
-## Next
-1. Answer `convo v1.0`: is 60 right for the windmill, are more moving things wanted, should a bigger room stay at 40?
-2. Play through the job steps on the iPad.
-3. Refresh or retire the mock-ups.
+The mock-ups (V1 only) were removed on 2026-12-31; they are in git history.
