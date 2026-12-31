@@ -11,6 +11,8 @@ A decorating game. Athena picks who a house or workplace is for, then decorates 
 
 ## How it plays
 
+> **Historical (V1).** V2 replaces the flat room, the five houses and the emoji things: see "V2: the 3-D home" and "Players, places and the outside". Current state: `ai/brief.md`.
+
 - **Left:** the white room. Walls above the line, floor below. A line of hint text sits above it.
 - **Right:** "Who is it for?" buttons (locked houses show 🔒, finished ones ⭐). Under it, "Decorate" buttons for the things the chosen house needs (✓ once placed), then ↩️ Undo.
 - **Gear ⚙️ (lower right):** sound on or off, and "Empty this house".
@@ -71,6 +73,8 @@ A decorating game. Athena picks who a house or workplace is for, then decorates 
 
 ## The three MVPs (v0.8.0)
 
+> **Partly superseded.** There are now 13 shops, named after ones Athena knows, and all 37 jobs have full steps.
+
 - **Learning center:** the first round is about baking desserts. It has 30 questions, 41 points in all: 25 core questions (1 point each), 3 bonus questions (2 points each, harder), and 2 challenge questions (5 points each, where you put several facts together). Questions are multiple choice or true/false, in the Test Bank's JSON shape (`bank/desserts_round1.json`, loaded into `content.js`). A right answer on the first try earns its full points as credits; a right answer after a wrong try earns half, rounded up. Credits show as 🪙 on the front page and in every level.
 - **Retail therapy:** 12 shops (`SHOPS` in `content.js`), each selling things by id with a price. Buying puts the thing in the bag, so it becomes a decorate button in every house. A trip home needs 25% of the shops visited, rounded up (4 of 13 shops), and no credits spent (`TRIP`, from tester feedback 2026-11-25). Shop names are generic until Jimmy answers convo v0.5.
 - **Get a job:** the job board holds all 37 jobs (`JOBS`, from `jobs.md`). Architect, Pilot and Artist have full steps (`JOB_STEPS`): two learn pages, a three-question quiz, a scenario to ask a real worker (with choices and a sentence starter, saved as the answer), a first-pass task, then Hired ⭐. The other 34 show their card; their steps come later.
@@ -92,6 +96,8 @@ A decorating game. Athena picks who a house or workplace is for, then decorates 
 
 ## Levels (v0.5.0)
 
+> **Partly superseded.** Levels 2–4 are built. Retail therapy opens after the first place, Get a job after all places.
+
 A level menu floats above the home room. Home is always level 1, underneath, and always reachable.
 
 | # | Level | Opens when |
@@ -106,7 +112,9 @@ A level menu floats above the home room. Home is always level 1, underneath, and
 
 Levels 2–4 open as placeholder screens for now. Lock rules are a suggestion, see convo v0.6.
 
-## Jobs (planned, not built)
+## Jobs (original plan)
+
+> **Historical.** Built: see "Job questions and trophies (2.3.0)". Hiring is not bought with credits; the first hire pays 10.
 
 - After the houses and the shops, Athena can **buy a job** from the job board. There are 37 jobs (see `jobs.md`).
 - Flow: job board → job card → Apply → learn (two or three pages) → quiz → challenge for a real person (scaffolded scenario) → work on it (first pass) → Hired! badge.
@@ -123,6 +131,10 @@ Levels 2–4 open as placeholder screens for now. Lock rules are a suggestion, s
 - `mockups/` — pages to see the project at a glance: `index.html` (front page with links), `project-map.html` (every file and what it is for), `game-flow.html` (the steps of play, with a picture of the room).
 - `jobs.md` — the 37 jobs to explore, with the job flow.
 - `convo/` — Q&A history, one file per round, never compacted (convo v0.6 holds the level plan).
+- `bank/` — question banks (desserts, jobs).
+- `audio/jobs/` — spoken job descriptions; `tools/` makes them.
+- `supabase/` — SQL for the family tables.
+- `ai/` — brief and lessons for Claude.
 - `CLAUDE.md` — pointer for Claude Code.
 
 ## Job questions and trophies (2.3.0)
@@ -149,6 +161,8 @@ Source: `athena_notes` in the Family database. All 9 notes are now done (2.2.1 t
 **How to make more audio:** write a JSON list of `{"id", "text"}` and run `python3 -I tools/make_audio.py --model <model folder> --manifest <file>`. The model files stay outside the repo; setup steps are in the script's header.
 
 ## Open
+
+> **Older list.** Since answered in code: saving, other players, shops and jobs. The current open questions are in `convo/convo v1.0.md` and `ai/brief.md`.
 
 - Athena's age and what she can do on her own (convo v0.3, Q4).
 - Whether houses and decorations should be saved between visits (Q9). Answered in code: yes, through the family sign-in.
