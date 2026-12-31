@@ -151,7 +151,7 @@
       "question_text": "Ice cream is made by freezing a sweet cream mixture while doing what?",
       "choices": [
         "Stirring it",
-        "Shaking it still",
+        "Shaking it just once",
         "Heating it to boiling",
         "Leaving it alone"
       ],
@@ -686,14 +686,14 @@
       "source_authority": "Baking basics (general cooking knowledge)",
       "question_text": "Which two steps together make homemade ice cream smoother and less icy?",
       "choices": [
-        "Churn while it freezes, and add a little sugar or alcohol to keep ice crystals small",
+        "Churn it while it freezes, and add a little sugar to keep ice crystals small",
         "Freeze it still and never stir it",
         "Add extra water and freeze it solid",
         "Heat it to boiling before freezing"
       ],
-      "correct_answer": "Churn while it freezes, and add a little sugar or alcohol to keep ice crystals small",
+      "correct_answer": "Churn it while it freezes, and add a little sugar to keep ice crystals small",
       "accepted_answers": [],
-      "explanation": "Churning breaks up ice crystals, and sugar or alcohol lowers the freezing point, so fewer large icy crystals form.",
+      "explanation": "Churning breaks up ice crystals, and sugar stops it freezing so hard, so fewer large icy crystals form.",
       "traps": [
         "Standing still freezing makes icier ice cream."
       ],

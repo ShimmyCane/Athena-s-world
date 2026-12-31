@@ -1,6 +1,6 @@
 # Athena's world — Schematic
 
-**Status:** V2 (2.3.0): Home decor is a 3-D world with places, players and an outside view. Partly tested on iPad (2.0.0).
+**Status:** V2 (2.3.1): Home decor is a 3-D world with places, players and an outside view. Partly tested on iPad (2.0.0).
 **Owner:** Jimmy
 **Platform:** iPad web app, landscape first (portrait stacks the room above the buttons)
 **Conversations:** `convo/convo v0.1.md` (questions), `convo/convo v0.2.md` (visibility answers), `convo/convo v0.3.md` (purpose, MVP, assumptions), `convo/convo v0.4.md` (five houses, ready pop-up, open questions)
@@ -10,6 +10,8 @@
 A decorating game. Athena picks who a house or workplace is for, then decorates a blank white room with things like a bed, a window, a picture, a sofa and a plant. When a house is finished she moves on to the next one.
 
 ## How it plays
+
+> **Historical (V1).** V2 replaces the flat room, the five houses and the emoji things: see "V2: the 3-D home" and "Players, places and the outside". Current state: `ai/brief.md`.
 
 - **Left:** the white room. Walls above the line, floor below. A line of hint text sits above it.
 - **Right:** "Who is it for?" buttons (locked houses show 🔒, finished ones ⭐). Under it, "Decorate" buttons for the things the chosen house needs (✓ once placed), then ↩️ Undo.
@@ -71,6 +73,8 @@ A decorating game. Athena picks who a house or workplace is for, then decorates 
 
 ## The three MVPs (v0.8.0)
 
+> **Partly superseded.** There are now 13 shops, named after ones Athena knows, and all 37 jobs have full steps.
+
 - **Learning center:** the first round is about baking desserts. It has 30 questions, 41 points in all: 25 core questions (1 point each), 3 bonus questions (2 points each, harder), and 2 challenge questions (5 points each, where you put several facts together). Questions are multiple choice or true/false, in the Test Bank's JSON shape (`bank/desserts_round1.json`, loaded into `content.js`). A right answer on the first try earns its full points as credits; a right answer after a wrong try earns half, rounded up. Credits show as 🪙 on the front page and in every level.
 - **Retail therapy:** 12 shops (`SHOPS` in `content.js`), each selling things by id with a price. Buying puts the thing in the bag, so it becomes a decorate button in every house. A trip home needs 25% of the shops visited, rounded up (4 of 13 shops), and no credits spent (`TRIP`, from tester feedback 2026-11-25). Shop names are generic until Jimmy answers convo v0.5.
 - **Get a job:** the job board holds all 37 jobs (`JOBS`, from `jobs.md`). Architect, Pilot and Artist have full steps (`JOB_STEPS`): two learn pages, a three-question quiz, a scenario to ask a real worker (with choices and a sentence starter, saved as the answer), a first-pass task, then Hired ⭐. The other 34 show their card; their steps come later.
@@ -92,6 +96,8 @@ A decorating game. Athena picks who a house or workplace is for, then decorates 
 
 ## Levels (v0.5.0)
 
+> **Partly superseded.** Levels 2–4 are built. Retail therapy opens after the first place, Get a job after all places.
+
 A level menu floats above the home room. Home is always level 1, underneath, and always reachable.
 
 | # | Level | Opens when |
@@ -106,7 +112,9 @@ A level menu floats above the home room. Home is always level 1, underneath, and
 
 Levels 2–4 open as placeholder screens for now. Lock rules are a suggestion, see convo v0.6.
 
-## Jobs (planned, not built)
+## Jobs (original plan)
+
+> **Historical.** Built: see "Job questions and trophies (2.3.0)". Hiring is not bought with credits; the first hire pays 10.
 
 - After the houses and the shops, Athena can **buy a job** from the job board. There are 37 jobs (see `jobs.md`).
 - Flow: job board → job card → Apply → learn (two or three pages) → quiz → challenge for a real person (scaffolded scenario) → work on it (first pass) → Hired! badge.
@@ -120,15 +128,18 @@ Levels 2–4 open as placeholder screens for now. Lock rules are a suggestion, s
 - `people.js` — drawn placeholder faces for the job people.
 - `lib/three.min.js` — Three.js r128 (MIT, licence beside it).
 - `v1/` — V1, archived.
-- `mockups/` — pages to see the project at a glance: `index.html` (front page with links), `project-map.html` (every file and what it is for), `game-flow.html` (the steps of play, with a picture of the room).
 - `jobs.md` — the 37 jobs to explore, with the job flow.
 - `convo/` — Q&A history, one file per round, never compacted (convo v0.6 holds the level plan).
+- `bank/` — question banks (desserts, jobs).
+- `audio/jobs/` — spoken job descriptions; `tools/` makes them.
+- `supabase/` — SQL for the family tables.
+- `ai/` — brief and lessons for Claude.
 - `CLAUDE.md` — pointer for Claude Code.
 
 ## Job questions and trophies (2.3.0)
 
 - **Questions live in `bank/jobs_round1.json`**, like the test bank. `content.js` holds the same data (`JOB_STEPS`); keep the two in step. Each job has `learn`, `quiz`, `challenge`, `task`, and `harder`.
-- **Harder questions:** after a job is hired, 🏆 Harder questions (5) opens. Five multiple-choice questions at about the level of the challenge. A wrong try shows a hint; each right answer shows why it is right. Five right answers (first try each) win the job's trophy.
+- **Harder questions:** after a job is hired, 🏆 Harder questions (5) opens. Five multiple-choice questions at about the level of the challenge. A wrong try crosses that choice off; each right answer shows why it is right. After a wrong try she can finish, then run the five again for the trophy (2.3.1). Five right answers (first try each) win the job's trophy.
 - **Trophies:** a small gold-plinth 3-D object for each job (the job or its stereotype, for example an apple for a teacher, a helmet for a firefighter), turning slowly. The trophy goes in the bag, so any house can show it, and it stays once won. Built in `models.js` (`TROPHY_PROP`). Ids are `trophy-<job>`.
 - **Pay:** the first hire pays 🪙 10 (2.2.4).
 
@@ -148,7 +159,15 @@ Source: `athena_notes` in the Family database. All 9 notes are now done (2.2.1 t
 
 **How to make more audio:** write a JSON list of `{"id", "text"}` and run `python3 -I tools/make_audio.py --model <model folder> --manifest <file>`. The model files stay outside the repo; setup steps are in the script's header.
 
+## Flags and review (2.3.1)
+
+- Every question and learn page has 🚩 **Flag this**. One tap saves a note with the text, the player, the job or question, and progress (places, jobs, credits).
+- Questions are fixed from flags and notes as they come up in play, not by a full read-through by the owner.
+- Claude reviewed all job and dessert questions on 2026-12-31 and reworded the wrong or unsafe ones. No teacher or real worker has checked them.
+
 ## Open
+
+> **Older list.** Since answered in code: saving, other players, shops and jobs. The current open questions are in `convo/convo v1.0.md` and `ai/brief.md`.
 
 - Athena's age and what she can do on her own (convo v0.3, Q4).
 - Whether houses and decorations should be saved between visits (Q9). Answered in code: yes, through the family sign-in.
