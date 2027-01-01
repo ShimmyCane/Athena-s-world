@@ -1,20 +1,34 @@
 # Athena's world — brief
 
-Updated 2026-12-31. Version 2.3.1. Design history is in `../schematic.md` and `../convo/`.
+Updated 2027-01-01. Version 3.0.0. Design history is in `../schematic.md` and `../convo/`.
 
 ## What it is now
 - A decorating game in plain HTML, CSS and JS. No build step. Three.js r128 is vendored.
 - Players: Athena, Felix, Guest, each with a separate save.
 - Places (3-D): Cottage, Beach hut, Treehouse, Farm (Farmhouse and Barn), City apartment, Tall tower. They open one after another. Island, bus, boat, airplane and spaceship are shown locked (`FUTURE`).
-- Sections: Home decor and Learning center are always open. Retail therapy opens after the first place, Get a job after all places. Family life, Making friends and Exploring the world are not built.
+- Sections: Home decor and Learning center are always open. Retail therapy opens after the first place, Get a job after all places. Family life opens after the first place, Making friends after one Family life activity, Exploring the world after one friend.
+- Family life: `breakfast` (clue puzzles and a table sum), `teddy` (the child teaches two-digit carrying), `tune` (three takes, choose one, name it). 6 credits each, once.
+- Making friends: `robin`, `kai`, `momo`, `lulu`, `otto`, `mimi` (branching stories, no right answer) and `draw` (a drawing that hangs on a wall). 4 credits each, once.
+- Exploring the world: `pond`, `rainforest`, `savanna`, `reef`, `antarctica`, `desert` (ticket 3 credits once; four facts, the same four notebook questions for every animal, own lines) and `story` (the child tells it). 5 credits each, once.
+- Every V3 activity gives one 3-D thing (`models3.js`) and ends with something to do away from the screen.
+- Play tracker: time, visits, tries and finishes by area and player. On by default.
 - Credits come from 30 dessert questions and from jobs. 13 shops; a trip home needs 4 visited. A bigger room costs 40.
 - 37 jobs, each with a person, learn pages, quiz, scenario, task, harder questions, a trophy and a spoken description.
-- V1 is frozen in `../v1/` and shares credits, bag, trips, jobs and answers.
+- V1 (`../v1/`) and V2 (`../v2/`) are frozen and share the same save.
 
 ## Data
 - Device: `athena.save`, `athena.save.felix`, `athena.save.guest`.
-- Family database (signed in only): `athena_saves` (keys `main`, `felix`, `guest`) and `athena_notes`. SQL in `../supabase/`.
+- Family database (signed in only): `athena_saves` (keys `main`, `felix`, `guest`) `athena_notes` and `athena_play` (tracker counts; no delete from the browser). SQL in `../supabase/`.
+- V3 progress is in the save under `v3`: `family`, `friends`, `world` (each with a `done` list) and `drawing` (strokes, not an image). Typed words are kept exactly as typed.
+- Tracker counts on the device: `athena.track.<player>`. The tutor's reading guide is in `ShimmyCane/Index`, `03 Projects/My Curiosities/planning/play_tracker.md`.
 - Job content lives twice: `bank/jobs_round1.json` and `JOB_STEPS` in `content.js`. Change both.
+
+## Checked on 2027-01-01 (3.0.0, headless Chromium)
+- Every V3 activity finished end to end at 390, 820 and 1180 px: no errors, no sideways scroll, saves hold after a reload.
+- Unlock order from a new game. V3 save opened and saved in V2 and V1, then V3 again: nothing lost.
+- Tracker: seconds, tries, player switch, off switch and sending. Table access test on the live database, rolled back: family can write, cannot delete; strangers and signed-out visitors see nothing.
+- Saving: ten cases with a mock database (slow or failing first read, new device, first sign-in, signed out for days, switching player). V2 got the same save fix; V1 did not (on a new device, open the newest game first).
+- Not checked: iPad, Apple Pencil, Safari, how the piano sounds, a real sign-in sending counts.
 
 ## Checked on 2026-12-31
 - 2.3.1 in headless Chromium: all 37 jobs run from Apply to trophy; a wrong tap crosses the choice off and withholds the trophy; a flag saves a note. No errors.

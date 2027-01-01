@@ -1,6 +1,6 @@
 # Athena's world — Schematic
 
-**Status:** V2 (2.3.1): Home decor is a 3-D world with places, players and an outside view. Partly tested on iPad (2.0.0).
+**Status:** V3 (3.0.0): Family life, Making friends, Exploring the world and a play tracker (see `ai/brief.md` and `convo/convo v1.1.md`). Home decor is a 3-D world with places, players and an outside view. Partly tested on iPad (2.0.0); V3 not yet.
 **Owner:** Jimmy
 **Platform:** iPad web app, landscape first (portrait stacks the room above the buttons)
 **Conversations:** `convo/convo v0.1.md` (questions), `convo/convo v0.2.md` (visibility answers), `convo/convo v0.3.md` (purpose, MVP, assumptions), `convo/convo v0.4.md` (five houses, ready pop-up, open questions)

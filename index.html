@@ -6,7 +6,7 @@
   <title>Athena's world</title>
   <style>
     :root {
-      --paper: #FFF8EA;
+      --paper: #FFF5EC;
       --ink: #3b3a4a;
       --peach: #F9C8A8;
       --mint: #CDEFE0;
@@ -439,8 +439,13 @@
     .levelBody .intro { font-size: 19px; line-height: 1.45; text-align: left; background: #fff; border: var(--line); border-radius: 18px; padding: 12px 16px; }
     .levelBody .intro p { text-align: left; margin: 0 0 6px; }
 
+    .drawerHead .mini { flex: none; width: 56px; max-width: none; height: 56px; aspect-ratio: auto; border-radius: 16px; font-size: 20px; }
+
     @media print { .gear, .drawer, .errorsPanel { display: none !important; } }
   </style>
+  <link rel="stylesheet" href="sections/family.css?v=3.0.0">
+  <link rel="stylesheet" href="sections/friends.css?v=3.0.0">
+  <link rel="stylesheet" href="sections/explore.css?v=3.0.0">
 </head>
 <body>
   <div class="pillRow">
@@ -515,6 +520,16 @@
     </div>
 
     <div class="setting">
+      <label>Play tracker</label>
+      <div class="seg" data-key="track">
+        <button type="button" data-v="1">On</button>
+        <button type="button" data-v="0">Off</button>
+      </div>
+      <p class="sub">Counts the minutes in each area, and tries at questions. It never counts words anyone types.</p>
+      <a class="btn ghost" href="tracker.html">📊 See the play tracker</a>
+    </div>
+
+    <div class="setting">
       <label class="toggle"><input type="checkbox" id="showErrors"> Show errors</label>
     </div>
 
@@ -547,8 +562,9 @@
 
     <div class="setting">
       <label>Versions</label>
+      <a class="btn ghost" href="v2/index.html">📦 Open V2 (before family, friends and travel)</a>
       <a class="btn ghost" href="v1/index.html">📦 Open V1 (the flat first game)</a>
-      <p class="sub">V1 is kept as it was: the white room with emoji things, and its five houses. Credits, the bag and jobs are shared.</p>
+      <p class="sub">Old versions are kept as they were. Credits, the bag and jobs are shared.</p>
     </div>
 
     <div class="setting">
@@ -560,6 +576,7 @@
       <label>Version log</label>
       <div>Now on version <span id="version"></span></div>
       <ul>
+        <li><b>3.0.0</b> V3: three new sections. 👪 Family life (make breakfast, teach the teddy, make a tune), 🤝 Making friends (six neighbours, and a picture you draw that hangs on your wall) and 🌍 Exploring the world (six places with a field notebook and a souvenir, and a story walk). A play tracker counts time in each area (⚙️). V2 is kept in ⚙️.</li>
         <li><b>2.3.1</b> Questions reviewed and some reworded. 🚩 Flag a question to note it for later; notes now record the screen, question and progress. A job trophy needs all five harder questions right first time. The first-pass choices are mixed up.</li>
         <li><b>2.3.0</b> Hired jobs offer five harder questions (🏆 Harder questions). Answer all five first time to win a job trophy: a small spinning 3-D object for the job. It goes in the bag, so any house can show it. Job questions now live in bank/jobs_round1.json.</li>
         <li><b>2.2.5</b> Job questions checked and corrected: one question had two right answers, a few tips were wrong or unclear, and one job person had a food for a name.</li>
@@ -614,14 +631,19 @@
     <button class="btn ghost" id="panelBack" type="button">🏠 Back to front page</button>
   </section>
 
-  <script src="lib/three.min.js?v=2.3.1"></script>
-  <script src="models.js?v=2.3.1"></script>
-  <script src="world3d.js?v=2.3.1"></script>
-  <script src="content.js?v=2.3.1"></script>
-  <script src="people.js?v=2.3.1"></script>
+  <script src="lib/three.min.js?v=3.0.0"></script>
+  <script src="models.js?v=3.0.0"></script>
+  <script src="models3.js?v=3.0.0"></script>
+  <script src="world3d.js?v=3.0.0"></script>
+  <script src="content.js?v=3.0.0"></script>
+  <script src="people.js?v=3.0.0"></script>
+  <script src="tracker.js?v=3.0.0"></script>
+  <script src="sections/family.js?v=3.0.0"></script>
+  <script src="sections/friends.js?v=3.0.0"></script>
+  <script src="sections/explore.js?v=3.0.0"></script>
   <script>
     // ---- Places, rooms and players. Edit these lists to change the game. ----
-    const VERSION = '2.3.1';
+    const VERSION = '3.0.0';
     // A place is a little world (ground) with one or more rooms. A room has a look (theme) and the things it needs.
     // cx, cz: where the room sits on the island; y: how high its floor is (the treehouse is up a tree).
     // The things are in models.js (ITEMS).
@@ -688,7 +710,7 @@
     window.addEventListener('unhandledrejection', e => logError(String(e.reason)));
 
     // ---- Settings (one object, saved on this device) ----
-    const DEFAULTS = { sound: 1, showErrors: false, profile: 'athena' };
+    const DEFAULTS = { sound: 1, track: 1, showErrors: false, profile: 'athena' };
     let settings = { ...DEFAULTS, ...store.get('athena.settings', {}) };
     const saveSettings = () => store.set('athena.settings', settings);
 
@@ -769,7 +791,7 @@
       const out = $('dbCheck');
       if (!session) { out.textContent = 'This device only. Sign in to check the family database.'; return; }
       const lines = [];
-      for (const table of ['athena_saves', 'athena_notes']) {
+      for (const table of ['athena_saves', 'athena_notes', 'athena_play']) {
         try {
           await dbFetch('GET', `/rest/v1/${table}?select=*&limit=1`);
           lines.push('✅ ' + table);
@@ -857,6 +879,8 @@
         if (!res.ok) throw new Error(j.error_description || j.msg || j.message || 'Sign-in failed');
         session = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + j.expires_in * 1000, email };
         store.set('athena.session', session);
+        pulled.clear();
+        for (const k in baseline) delete baseline[k];       // from now, compare with what is on this device
       } finally { t.done(); }
     }
     function signOut() { session = null; store.set('athena.session', null); setSync('device'); }
@@ -864,12 +888,13 @@
     // ---- Saved game: this device always; the family database too when signed in ----
     let legacy = {};                                         // V1's houses and anything else this version does not use: kept as it is
     const V2_ROOM_IDS = ['cottage', 'farmhouse', 'barn', 'apartment', 'tower'];  // 2.0.0 saved its rooms in this order
-    const gameData = () => ({ ...legacy, bag, credits, startGranted: true, trip, hired, answers,
+    let bagExtra = [];                                       // bag things only a newer version knows: kept, not shown
+    const gameData = () => ({ ...legacy, bag: [...bag, ...bagExtra], credits, startGranted: true, trip, hired, answers,
       world: { v: 3, place: placeIdx, room: roomId,
-        rooms: Object.fromEntries(Object.entries(rooms).map(([id, R]) => [id, { pos: placedCopy(R), done: R.done, big: R.big }])) } });
-    function freshRooms() { return Object.fromEntries(Object.keys(ROOMS).map(id => [id, { pos: {}, history: [], done: false, big: false }])); }
+        rooms: Object.fromEntries(Object.entries(rooms).map(([id, R]) => [id, { pos: { ...R.extra, ...placedCopy(R) }, done: R.done, big: R.big }])) } });
+    function freshRooms() { return Object.fromEntries(Object.keys(ROOMS).map(id => [id, { pos: {}, extra: {}, history: [], done: false, big: false }])); }
     function resetGame() {
-      legacy = {}; bag = []; credits = 50; trip = { visited: [], spent: 0 }; hired = []; answers = {};
+      legacy = {}; bag = []; bagExtra = []; credits = 50; trip = { visited: [], spent: 0 }; hired = []; answers = {};
       rooms = freshRooms(); placeIdx = 0; roomId = PLACES[0].rooms[0].id; held = null; lastPlaced = null;
     }
     function applyGameData(d) {
@@ -877,6 +902,7 @@
       legacy = { ...d };
       delete legacy.world;
       bag = Array.isArray(d.bag) ? d.bag.filter(id => ITEMS[id]) : [];
+      bagExtra = Array.isArray(d.bag) ? d.bag.filter(id => !ITEMS[id]) : [];
       credits = Math.max(0, +d.credits || 0);
       if (!d.startGranted) credits += 50;               // saves from before 0.9.0 get the 50 start once
       trip = d.trip && Array.isArray(d.trip.visited) ? { visited: d.trip.visited, spent: +d.trip.spent || 0 } : { visited: [], spent: 0 };
@@ -890,39 +916,65 @@
       for (const id in rooms) {
         const r = saved[id], R = rooms[id];
         if (!r) continue;
-        if (r.pos) for (const t in r.pos) if (ITEMS[t]) R.pos[t] = r.pos[t];
+        if (r.pos) for (const t in r.pos) (ITEMS[t] ? R.pos : R.extra)[t] = r.pos[t];
         R.done = !!r.done;
         R.big = !!r.big;
       }
       placeIdx = clamp(+w.place || 0, 0, unlockedCount() - 1);
       roomId = PLACES[placeIdx].rooms.some(r => r.id === w.room) ? w.room : PLACES[placeIdx].rooms[0].id;
     }
+    // Nothing goes up for a player until their family copy has been looked at once (pulled), so a new device or a
+    // slow connection never writes over a fuller game. baseline: when this device's copy was last saved before this visit.
+    const pulled = new Set(), baseline = {};
+    let pulling = null, lastPull = 0;
+    const markBaseline = who => { if (!(who.id in baseline)) { const l = store.get(who.local, null); baseline[who.id] = l ? l.savedAt : null; } };
+    const SYNCED = 'athena.synced';                          // players whose game on this device has met the family copy before
+    function markSynced(who) { pulled.add(who.id); store.set(SYNCED, { ...store.get(SYNCED, {}), [who.id]: 1 }); }
     function saveGame() {
-      const savedAt = new Date().toISOString();
-      store.set(player().local, { savedAt, data: gameData() });
+      const who = player(), savedAt = new Date().toISOString();
+      markBaseline(who);
+      store.set(who.local, { savedAt, data: gameData() });
       if (!session) return;
+      if (!pulled.has(who.id)) {                             // the first look failed or is not done: look again, at most every 30 s
+        if (!pulling && Date.now() - lastPull > 30000) pullGame().then(() => setSync('synced')).catch(e => { setSync('check'); logError('Could not reach the family database: ' + e.message); });
+        return;
+      }
       setSync('checking');
       dbFetch('POST', '/rest/v1/athena_saves?on_conflict=save_key',
-        [{ save_key: player().key, data: gameData(), updated_at: savedAt }], 'resolution=merge-duplicates')
-        .then(() => setSync('synced'))
+        [{ save_key: who.key, data: gameData(), updated_at: savedAt }], 'resolution=merge-duplicates')
+        .then(() => { if (!(new Date(baseline[who.id]) > new Date(savedAt))) baseline[who.id] = savedAt; setSync('synced'); })
         .catch(e => { setSync('check'); logError('Save to the family database failed: ' + e.message); });
     }
     async function pullGame() {
-      const who = player();
-      const rows = await dbFetch('GET', `/rest/v1/athena_saves?save_key=eq.${who.key}&select=data,updated_at`);
-      if (who !== player()) return;                     // switched player while waiting
-      const remote = rows && rows[0];
-      const local = store.get(who.local, null);
-      if (!remote) { if (local) saveGame(); return; }
-      if (!local || new Date(remote.updated_at) > new Date(local.savedAt)) {
-        resetGame();
-        applyGameData(remote.data);
-        store.set(who.local, { savedAt: remote.updated_at, data: remote.data });
-        showPlace();
-        render();
-      } else {
-        saveGame();
-      }
+      const who = player(), mine = {};
+      pulling = mine; lastPull = Date.now();
+      try {
+        markBaseline(who);
+        const rows = await dbFetch('GET', `/rest/v1/athena_saves?save_key=eq.${who.key}&select=data,updated_at`);
+        if (who !== player() || !session) return;            // switched player or signed out while waiting
+        const remote = rows && rows[0], local = store.get(who.local, null), since = baseline[who.id];
+        const same = (a, b) => +new Date(a) === +new Date(b);
+        let takeFamily = !!remote && (!local || !since || (new Date(remote.updated_at) > new Date(since) && !same(remote.updated_at, local.savedAt)));
+        // Two games that never met (played here before the first sign-in): a grown-up is signing in, so ask
+        if (remote && local && since && !store.get(SYNCED, {})[who.id] && !same(since, remote.updated_at)) {
+          takeFamily = window.confirm(`${who.name} has a game on this device and one in the family database (🪙 ${+(remote.data || {}).credits || 0}, saved ${new Date(remote.updated_at).toLocaleDateString()}).\n\nOK: use the family game.\nCancel: keep this device's game (🪙 ${credits}).`);
+        }
+        if (takeFamily) {
+          if (local) store.set(who.local + '.backup', local);  // the one put aside, just in case
+          resetGame();
+          applyGameData(remote.data);
+          store.set(who.local, { savedAt: remote.updated_at, data: remote.data });
+          baseline[who.id] = remote.updated_at;
+          markSynced(who);
+          refreshDrawing();
+          showPlace();
+          render();
+          if (SECTION_KEYS.includes(activeLevel)) openLevel(activeLevel);
+        } else {
+          markSynced(who);
+          if (local) saveGame();
+        }
+      } finally { if (pulling === mine) pulling = null; }
     }
 
     // ---- State ----
@@ -1062,7 +1114,7 @@
       held = null;
       blip(880, 0.12);
       R.done = isComplete(R);
-      if (R.done && !wasDone) finishRoom();
+      if (R.done && !wasDone) { Track.tally('finished', 'home/' + roomId); finishRoom(); }
       saveGame();
       render();
       World3D.bounce(roomId, landed);
@@ -1128,6 +1180,7 @@
       roomId = PLACES[i].rooms[0].id;
       lastPlaced = null;
       setNoteContext(ROOMS[roomId].name, roomId);
+      Track.area('home/' + roomId);
       showPlace();
       if (has3d) World3D.resetView();
       saveGame();
@@ -1139,6 +1192,7 @@
       roomId = id;
       lastPlaced = null;
       setNoteContext(ROOMS[roomId].name, roomId);
+      Track.area('home/' + id);
       if (has3d) World3D.setActive(id);
       saveGame();
       render();
@@ -1150,9 +1204,9 @@
       { id: 'learn',   name: 'Learning center',     icon: '🎓' },
       { id: 'shops',   name: 'Retail therapy',      icon: '🛍️' },
       { id: 'jobs',    name: 'Get a job',           icon: '💼' },
-      { id: 'family',  name: 'Family life',         icon: '👪', soon: true },
-      { id: 'friends', name: 'Making friends',      icon: '🤝', soon: true },
-      { id: 'world',   name: 'Exploring the world', icon: '🌍', soon: true }
+      { id: 'family',  name: 'Family life',         icon: '👪' },
+      { id: 'friends', name: 'Making friends',      icon: '🤝' },
+      { id: 'world',   name: 'Exploring the world', icon: '🌍' }
     ];
     const LEVEL_TEXT = {
       learn: 'The Test Bank questions go here. Right answers earn credits.',
@@ -1166,8 +1220,54 @@
       const v1 = Array.isArray(legacy.rooms) ? legacy.rooms : [];
       if (id === 'shops') return placeDone(PLACES[0]) || !!(v1[0] && v1[0].done);
       if (id === 'jobs') return PLACES.every(placeDone) || (v1.length >= 5 && v1.every(r => r && r.done));
+      if (id === 'family') return isOpen('shops');
+      if (id === 'friends') return hasAny('family');
+      if (id === 'world') return hasAny('friends');
       return false;
     }
+    // ---- V3 sections (sections/*.js). Each keeps its own part of the save in v3[id]; v3[id].done lists finished activities. ----
+    const SECTION_KEYS = ['family', 'friends', 'world'];
+    const sectionData = id => {
+      if (!legacy.v3 || typeof legacy.v3 !== 'object') legacy.v3 = {};
+      const d = legacy.v3[id] = legacy.v3[id] && typeof legacy.v3[id] === 'object' ? legacy.v3[id] : {};
+      if (!Array.isArray(d.done)) d.done = [];
+      return d;
+    };
+    const hasAny = id => sectionData(id).done.length > 0;
+    const sectionCtx = id => ({
+      el, choiceBtn, shuffled, blip, fanfare, flagBtn,
+      data: sectionData(id),                                 // change it, then call save()
+      save: saveGame,
+      credits: () => credits,
+      earn(n) { credits += n; saveGame(); renderBank(); },
+      spend(n) { if (credits < n) return false; credits -= n; saveGame(); renderBank(); return true; },
+      give: addToBag,                                        // an ITEMS id: goes into the bag
+      has: itemId => bag.includes(itemId),
+      thumb: itemId => has3d ? World3D.thumb(itemId) : '',
+      sound: () => !!settings.sound,
+      logError,
+      // Finish an activity: pays the first time only. Returns true the first time.
+      finish(act, pay, itemId) {
+        const d = sectionData(id), first = !d.done.includes(act);
+        if (first) { d.done.push(act); credits += pay || 0; if (itemId) addToBag(itemId); fanfare(); }
+        Track.tally('finished', id + '/' + act);
+        saveGame(); renderBank();
+        return first;
+      },
+      // Which activity is on screen: for the tracker and for notes ('' = the section's menu)
+      at(act, label) { Track.area(act ? id + '/' + act : id); setNoteContext(LEVELS.find(l => l.id === id).name + (label ? ' · ' + label : ''), id + (act ? '/' + act : '')); },
+      tried(firstTry) { Track.tally('tries'); if (firstTry) Track.tally('firsts'); },   // one question answered right; firstTry: no wrong tap before it
+      drawing: { get: () => legacy.v3 && legacy.v3.drawing || null, set(d) { sectionData(id); legacy.v3.drawing = d; refreshDrawing(); saveGame(); } }
+    });
+    // The child's own drawing hangs on a wall as the thing 'mydrawing' (models3.js reads window.MY_DRAWING)
+    function refreshDrawing() {
+      window.MY_DRAWING = legacy.v3 && legacy.v3.drawing || null;
+      if (!has3d) return;
+      World3D.forget('mydrawing');
+      showPlace();                                           // rebuilds the world, so the things go back in
+      World3D.sync(Object.fromEntries(place().rooms.map(r => [r.id, rooms[r.id].pos])), held);
+    }
+    function leaveSections() { SECTION_KEYS.forEach(k => { const S = window.Sections && Sections[k]; if (S && S.leave) S.leave(); }); }
     function showPanel(icon, title, text) {
       $('panelIcon').textContent = icon;
       $('panelTitle').textContent = title;
@@ -1205,6 +1305,10 @@
       if (id === 'learn') renderLearn();
       if (id === 'shops') renderShops();
       if (id === 'jobs') renderJobs();
+      if (SECTION_KEYS.includes(id)) {
+        try { Sections[id].open($('levelBody'), sectionCtx(id)); renderBank(); }
+        catch (e) { logError(id + ': ' + e.message); }
+      }
     }
 
     // Learning center: a round of 4 questions. First try right = 5 credits; right after a wrong try = 2.
@@ -1255,6 +1359,7 @@
         renderLearn();
         return;
       }
+      Track.tally('tries'); if (!round.tried) Track.tally('firsts');
       const gain = round.tried ? Math.ceil(q.points / 2) : q.points;
       credits += gain;
       round.earned += gain;
@@ -1269,12 +1374,13 @@
       round.tried = false;
       round.answered = false;
       round.feedback = '';
-      if (round.i >= round.qs.length) round.done = true;
+      if (round.i >= round.qs.length) { round.done = true; Track.tally('finished'); }
       renderLearn();
     }
 
     // Retail therapy: visit the shops, buy things (they go into the bag), then take the things home
     function renderShops() {
+      Track.area('shops');
       const body = $('levelBody');
       body.replaceChildren(el('p', 'bank'));
       const ready = trip.visited.length >= TRIP.shopsNeeded && trip.spent >= TRIP.spendNeeded;
@@ -1297,6 +1403,7 @@
     function openShop(id) {
       if (!trip.visited.includes(id)) { trip.visited.push(id); saveGame(); }
       const s = SHOPS.find(x => x.id === id);
+      Track.area('shops/' + id);
       const body = $('levelBody');
       body.replaceChildren(el('p', 'bank'), el('p', '', `${s.icon} ${s.name}`));
       clearInterval(shopAnim);
@@ -1348,6 +1455,7 @@
     // Get a job: the board, then a job's card, learn pages, quiz, challenge, first-pass task, hired
     let jobView = null;   // { id, stage, i, order, tried, answered, hint, pick, text }
     function renderJobs() {
+      Track.area(jobView ? 'jobs/' + jobView.id : 'jobs');
       const body = $('levelBody');
       body.replaceChildren(el('p', 'bank'));
       if (!jobView) {
@@ -1402,6 +1510,7 @@
         if (!v.answered) {
           v.order[v.i].forEach(c => body.append(choiceBtn(c, () => {
             if (c !== q.a) { v.tried = true; v.hint = 'Not quite. Look at the pages again.'; renderJobs(); return; }
+            Track.tally('tries'); if (!v.tried) Track.tally('firsts');
             v.answered = true; v.hint = '✅ Right!'; renderJobs();
           })));
         } else {
@@ -1447,6 +1556,7 @@
         Q.choices.forEach(c => {
           const b = choiceBtn(c, () => {
             if (c !== Q.a) { v.clean = false; v.out.push(c); v.hint = 'Not that one. I crossed it off. Read the question again.'; renderJobs(); return; }
+            Track.tally('tries'); if (!v.out.length) Track.tally('firsts');
             v.i++;
             v.out = [];
             v.hint = 'Right! ' + Q.why;
@@ -1469,7 +1579,7 @@
         renderBank();
         return;
       } else if (v.stage === 'hired') {
-        if (!hired.includes(job.id)) { hired.push(job.id); credits += JOB_WAGE; saveGame(); fanfare(); }
+        if (!hired.includes(job.id)) { hired.push(job.id); credits += JOB_WAGE; Track.tally('finished'); saveGame(); fanfare(); }
         body.append(el('span', 'bigEmoji', '⭐'), el('p', '', `Hired! You are now a ${job.name.toLowerCase()}.`), el('p', 'feedback', `Your first day's pay: 🪙 ${JOB_WAGE}`));
         if (S) body.append(harderBtn(v, job));
         body.append(choiceBtn('⬅ Back to the job board', () => { jobView = null; renderJobs(); }));
@@ -1486,10 +1596,12 @@
       return choiceBtn('🏆 Harder questions (5)', () => { v.stage = 'harder'; v.i = 0; v.hint = ''; v.clean = true; v.out = []; renderJobs(); });
     }
 
-    const LOCK_HINT = { shops: 'Finish the first place to open', jobs: 'Finish all the places to open' };
+    const LOCK_HINT = { shops: 'Finish the first place to open', jobs: 'Finish all the places to open', family: 'Finish the first place to open', friends: 'Do one thing in Family life to open', world: 'Make one friend to open' };
     // The front page: a small room and the sections as tabs
     function goLanding() {
       activeLevel = 'landing';
+      leaveSections();
+      Track.area('front');
       setNoteContext('Front page', 'front');
       $('panel').hidden = true;
       $('app').hidden = true;
@@ -1500,8 +1612,10 @@
     }
     function openLevel(id) {
       const L = LEVELS.find(l => l.id === id);
+      leaveSections();
       activeLevel = id;
       $('landing').hidden = true;
+      Track.area(id === 'home' ? 'home/' + roomId : isOpen(id) ? id : 'front');
       setNoteContext(id === 'home' ? ROOMS[roomId].name : L.name, id === 'home' ? roomId : id);
       if (id === 'home') {
         $('panel').hidden = true;
@@ -1777,11 +1891,13 @@
     async function switchPlayer(id) {
       if (id === player().id) return;
       saveGame();
+      leaveSections();
       settings.profile = id;
       saveSettings();
       resetGame();
       const local = store.get(player().local, null);
       if (local) applyGameData(local.data);
+      refreshDrawing();
       round = null; jobView = null;
       showPlace();
       if (has3d) World3D.resetView();
@@ -1795,8 +1911,16 @@
     }
 
     (async function start() {
+      if (session && !store.get(SYNCED, null)) store.set(SYNCED, { athena: 1, felix: 1, guest: 1 });
       const local = store.get(player().local, null);
       if (local) applyGameData(local.data);
+      Track.start({
+        player: () => player().id, players: PROFILES.map(p => p.id), version: VERSION, enabled: () => !!settings.track,
+        // signed in: the family database gets the same counts, so the tutor can read them (table athena_play)
+        send: rows => session ? dbFetch('POST', '/rest/v1/athena_play?on_conflict=player,day,device,area', rows, 'resolution=merge-duplicates') : null,
+        onError: m => logError('Play tracker (kept on this device): ' + m)
+      });
+      refreshDrawing();
       showPlace();
       setNoteContext(ROOMS[roomId].name, roomId);
       renderNotes();

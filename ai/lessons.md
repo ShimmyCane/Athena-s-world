@@ -10,3 +10,16 @@ Project lessons, from the schematic and the current code.
 - **Check quiz content by reading it, too.** The 2.2.5 review found wrong or unclear questions that a check of answers against choices would not catch.
 
 General 3-D lessons (cut-away camera, toon shading, vendoring Three.js) are in the nursery's `04 AI/lessons_pool.md`, under "3-D toy worlds".
+
+## From V3 (2027-01-01)
+
+- **An archive that shares a save must keep what it does not know.** V2 dropped unknown bag things and placed things, so opening it would have removed V3 rewards. Patch the old version before freezing it, then test new → old → new.
+- **Give parallel builders one contract.** Four agents built four parts at once without clashes: one short contract (`sections/CONTRACT.md`), a working stub for each part, and separate files.
+- **Rebuilding the 3-D world empties it.** After `World3D.showPlace()`, call `World3D.sync()`. A new drawing emptied the room until this was added.
+- **Keep the child's drawing as strokes.** Whole-number points, thinned, fit in the save and repaint at any size. An image does not belong there.
+- **Generate puzzles, then solve them with other code.** The breakfast clues were checked by a separate solver that reads the sentences.
+- **Send totals, not steps.** Each device sends its running total for the day and area, so a repeat never counts twice.
+- **Test saves over http.** In headless Chromium, `file://` pages sometimes came back from a reload with empty storage (3 of 16 tries; 0 of 16 over http).
+- **One class name, two looks.** `.mini` was both the front-page picture and the ✖ in settings, and the ✖ grew to fill the drawer.
+- **Look before the first upload.** A save made while the first cloud read was still on its way carried a newer time and won, so an old or empty device could replace the family's game. Now nothing goes up for a player until their cloud copy has been read once, and the compare uses the time from before this visit. Two games that never met: ask.
+- **Have someone else review what several people built.** The builders' own tests all passed; a separate reviewer then found eight real bugs, mostly where the parts meet (saving, leaving, switching player).

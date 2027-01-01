@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Play tracker · Athena's world</title>
+  <style>
+    :root { --paper: #FFF5EC; --ink: #3b3a4a; --soft: #6b6978; --butter: #FBE9A6; --mint: #CDEFE0; --bar: #2F7F79; --track: #E6EFEC; --grid: #E4E0DA; --line: 3px solid var(--ink); }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; padding: 18px 16px 40px; background: var(--paper); color: var(--ink); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 900px; margin: 0 auto; display: grid; gap: 16px; }
+    h1 { margin: 0; font-size: 28px; }
+    h2 { margin: 0; font-size: 19px; }
+    p { margin: 0; }
+    .soft { color: var(--soft); font-size: 14px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .btn { display: inline-flex; align-items: center; min-height: 48px; padding: 8px 16px; font: 700 16px system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: #fff; border: var(--line); border-radius: 16px; box-shadow: 0 4px 0 var(--ink); cursor: pointer; text-decoration: none; }
+    .btn[aria-pressed="true"] { background: var(--butter); }
+    .card { background: #fff; border: var(--line); border-radius: 22px; box-shadow: 0 5px 0 var(--ink); padding: 16px; display: grid; gap: 12px; min-width: 0; }
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+    .tile { background: #fff; border: var(--line); border-radius: 18px; padding: 12px 14px; }
+    .tile b { display: block; font-size: 28px; line-height: 1.15; }
+    .tile span { font-size: 14px; color: var(--soft); }
+    /* minutes by day */
+    .days { display: flex; align-items: flex-end; gap: 2px; height: 150px; border-bottom: 2px solid var(--ink); position: relative; }
+    .day { flex: 1 1 0; min-width: 0; height: 100%; display: flex; align-items: flex-end; justify-content: center; background: none; border: 0; padding: 0; cursor: pointer; }
+    .day i { display: block; width: 100%; max-width: 24px; background: var(--bar); border-radius: 4px 4px 0 0; }
+    .day:hover, .day:focus-visible, .day.on { background: var(--track); outline: none; }
+    .ends { display: flex; justify-content: space-between; }
+    /* areas: a section header, then one bar per area. Every bar is on the same scale. */
+    details { border-top: 2px solid var(--grid); padding-top: 8px; }
+    summary { min-height: 48px; cursor: pointer; display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 8px; align-items: center; font-weight: 800; font-size: 17px; list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    summary::before { content: '▸'; }
+    details[open] > summary::before { content: '▾'; }
+    .area { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr) 6.5em; gap: 4px 10px; align-items: center; padding: 6px 0; }
+    .area .name { overflow-wrap: anywhere; }
+    .area .rail { height: 14px; }
+    .area .rail i { display: block; height: 100%; min-width: 3px; background: var(--bar); border-radius: 0 4px 4px 0; }
+    .area .time { text-align: right; font-variant-numeric: tabular-nums; }
+    .area .more { grid-column: 1 / -1; font-size: 14px; color: var(--soft); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chips span { border: 2px solid var(--grid); border-radius: 999px; padding: 3px 10px; font-size: 14px; }
+    @media (max-width: 480px) { .area { grid-template-columns: minmax(0, 1fr) 6.5em; } .area .rail { grid-column: 1 / -1; grid-row: 2; } }
+  </style>
+</head>
+<body>
+<main>
+  <div class="row" style="justify-content:space-between"><h1>📊 Play tracker</h1><a class="btn" href="index.html">🏠 Back to the game</a></div>
+  <p class="soft" id="source"></p>
+  <div class="row" id="players" role="group" aria-label="Player"></div>
+  <div class="row" id="ranges" role="group" aria-label="Days shown"></div>
+  <div id="empty" class="card" hidden><h2>Nothing counted yet</h2><p>Play a little with the tracker on (⚙️ in the game), then come back.</p></div>
+  <div id="report" style="display:grid;gap:16px">
+    <div class="tiles" id="tiles"></div>
+    <section class="card">
+      <h2>Minutes each day</h2>
+      <p class="soft" id="dayNote" aria-live="polite"></p>
+      <div class="days" id="days"></div>
+      <div class="ends soft"><span id="from"></span><span>today</span></div>
+    </section>
+    <section class="card">
+      <h2>Where the time went</h2>
+      <p class="soft" id="how"></p>
+      <div id="areas"></div>
+    </section>
+    <section class="card" id="newBox">
+      <h2>Not opened in these days</h2>
+      <p class="soft">Something to offer, not something to finish.</p>
+      <div class="chips" id="unseen"></div>
+    </section>
+  </div>
+  <div class="row">
+    <button class="btn" id="copy" type="button">📋 Copy for the tutor</button>
+    <button class="btn" id="forget" type="button">🧹 Clear this player's counts on this device</button>
+  </div>
+  <p class="soft" id="said" aria-live="polite"></p>
+  <p class="soft"><b>How to read this.</b> The clock runs only while the game is on the screen and someone has touched it in the last two minutes. "First time" means the right answer came before any wrong tap. Long time in one place can mean fun, or being stuck: ask. Words, stories and drawings are not counted here.</p>
+</main>
+
+<script src="content.js?v=3.0.0"></script>
+<script src="tracker.js?v=3.0.0"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const PLAYERS = [['athena', 'Athena'], ['felix', 'Felix'], ['guest', 'Guest']];
+  // Every area the game can report (keep in step with index.html and sections/)
+  const SECTIONS = [
+    ['front', '🏠 Front page', {}],
+    ['home', '🏡 Home decor', { cottage: 'Cottage', beach: 'Beach hut', treehouse: 'Treehouse', farmhouse: 'Farmhouse', barn: 'Barn', apartment: 'City apartment', tower: 'Tall tower' }],
+    ['learn', '🎓 Learning center', {}],
+    ['shops', '🛍️ Retail therapy', Object.fromEntries(SHOPS.map(s => [s.id, s.name]))],
+    ['jobs', '💼 Get a job', Object.fromEntries(JOBS.map(j => [j.id, j.name]))],
+    ['family', '👪 Family life', { breakfast: 'Make breakfast', teddy: 'Teach the teddy', tune: 'Make a tune' }],
+    ['friends', '🤝 Making friends', { robin: 'Robin', kai: 'Kai', momo: 'Momo', lulu: 'Lulu', otto: 'Otto', mimi: 'Mimi', draw: 'Draw a picture' }],
+    ['world', '🌍 Exploring the world', { pond: 'Pond', rainforest: 'Rainforest', savanna: 'Savanna', reef: 'Reef and sea', antarctica: 'Antarctica', desert: 'Desert at night', story: 'Story walk', notebook: 'My notebook' }]
+  ];
+  const MENU = { shops: 'Choosing a shop', jobs: 'The job board', family: 'The menu', friends: 'The street', world: 'The map' };
+  let who = 'athena', range = 30, remote = [], remoteNote = '';
+  try { who = (JSON.parse(localStorage.getItem('athena.settings')) || {}).profile || who; } catch (e) { /* first visit */ }
+
+  const mins = s => { const m = Math.round(s / 60); return s < 60 ? s + ' s' : m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + m % 60 + ' min'; };
+  const nice = d => new Date(d + 'T12:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+
+  // This device's counts are the newest for this device; other devices come from the family database
+  function rows() {
+    const out = [], days = Track.read(who).days, me = Track.device();
+    for (const day in days) for (const area in days[day]) { const c = days[day][area]; out.push({ day, device: me, area, seconds: c.s, opens: c.o, tries: c.t, firsts: c.f, finished: c.d }); }
+    const have = new Set(out.map(r => r.day + '|' + r.area));
+    remote.forEach(r => { if (r.player === who && !(r.device === me && have.has(r.day + '|' + r.area))) out.push(r); });
+    const from = range ? Track.daysAgo(range - 1) : '';
+    return out.filter(r => r.day >= from);
+  }
+  function sum(list) { return list.reduce((a, r) => { ['seconds', 'opens', 'tries', 'firsts', 'finished'].forEach(k => a[k] += +r[k] || 0); return a; }, { seconds: 0, opens: 0, tries: 0, firsts: 0, finished: 0 }); }
+  const times = n => n === 1 ? 'once' : n + ' times';
+  function detail(t) {
+    const p = [];
+    if (t.opens) p.push('opened ' + times(t.opens));
+    if (t.tries) p.push(`${t.firsts} of ${t.tries} questions right first time`);
+    if (t.finished) p.push('finished ' + times(t.finished));
+    return p.join(' · ');
+  }
+  function bar(name, t, max) {
+    const a = el('div', 'area'), rail = el('div', 'rail'), i = el('i');
+    i.style.width = Math.max(0.5, 100 * t.seconds / max) + '%';
+    rail.append(i);
+    a.append(el('span', 'name', name), rail, el('span', 'time', mins(t.seconds)));
+    const d = detail(t);
+    if (d) a.append(el('span', 'more', d));
+    return a;
+  }
+  function pick(box, list, value, set) {
+    $(box).replaceChildren(...list.map(([v, label]) => { const b = el('button', 'btn', label); b.type = 'button'; b.setAttribute('aria-pressed', v === value()); b.onclick = () => { set(v); draw(); }; return b; }));
+  }
+  function draw() {
+    pick('players', PLAYERS, () => who, v => { who = v; });
+    pick('ranges', [[7, '7 days'], [30, '30 days'], [0, 'All']], () => range, v => { range = v; });
+    $('source').textContent = remoteNote;
+    const list = rows(), all = sum(list);
+    $('empty').hidden = !!list.length;
+    $('report').hidden = !list.length;
+    $('report').style.display = list.length ? 'grid' : 'none';
+    if (!list.length) return;
+
+    const byDay = {}, byArea = {};
+    list.forEach(r => { byDay[r.day] = (byDay[r.day] || 0) + r.seconds; (byArea[r.area] = byArea[r.area] || []).push(r); });
+    const played = Object.keys(byDay).filter(d => byDay[d] >= 30).length;
+    $('tiles').replaceChildren(...[[mins(all.seconds), 'played in all'], [played, played === 1 ? 'day played' : 'days played'], [all.finished, 'things finished'],
+      [all.tries ? `${all.firsts} of ${all.tries}` : '–', 'questions right first time']].map(([v, l]) => { const t = el('div', 'tile'); t.append(el('b', '', String(v)), el('span', '', l)); return t; }));
+
+    // one column for each day, with the empty days too
+    const first = range ? Track.daysAgo(range - 1) : Object.keys(byDay).sort()[0];
+    const days = [];
+    for (let n = 0; n < 400; n++) { const d = Track.daysAgo(n); if (d < first) break; days.unshift(d); }
+    const top = Math.max(60, ...days.map(d => byDay[d] || 0));
+    const say = d => { $('dayNote').textContent = `${nice(d)}: ${mins(byDay[d] || 0)}`; };
+    const best = days.reduce((a, d) => (byDay[d] || 0) > (byDay[a] || 0) ? d : a, days[0]);
+    $('days').replaceChildren(...days.map(d => {
+      const b = el('button', 'day'), i = el('i');
+      b.type = 'button';
+      b.setAttribute('aria-label', `${nice(d)}: ${mins(byDay[d] || 0)}`);
+      i.style.height = (byDay[d] ? Math.max(2, 100 * byDay[d] / top) : 0) + '%';
+      b.append(i);
+      b.onpointerenter = b.onfocus = b.onclick = () => { $('days').querySelectorAll('.on').forEach(x => x.classList.remove('on')); b.classList.add('on'); say(d); };
+      return b;
+    }));
+    $('dayNote').textContent = `The longest day was ${nice(best)}, ${mins(byDay[best] || 0)}. Tap a day to see its time.`;
+    $('from').textContent = nice(first);
+
+    // sections, the longest first; each opens to its areas
+    const totals = {};
+    Object.keys(byArea).forEach(a => { totals[a] = sum(byArea[a]); });
+    const max = Math.max(1, ...Object.values(totals).map(t => t.seconds));
+    const open = new Set([...$('areas').querySelectorAll('details[open]')].map(d => d.dataset.id));
+    const secs = SECTIONS.map(([id, name, kids]) => ({ id, name, kids, list: Object.keys(totals).filter(a => a === id || a.startsWith(id + '/')) }))
+      .filter(s => s.list.length).map(s => ({ ...s, t: sum(s.list.map(a => totals[a])) })).sort((a, b) => b.t.seconds - a.t.seconds);
+    $('how').textContent = `A longer bar means more time. ${secs[0].name.replace(/^\S+ /, '')} had the most: ${mins(secs[0].t.seconds)} of ${mins(all.seconds)}. Tap a name to open or close it.`;
+    $('areas').replaceChildren(...secs.map((s, n) => {
+      const d = el('details'), h = el('summary');
+      d.dataset.id = s.id;
+      d.open = open.size ? open.has(s.id) : n < 2;
+      h.append(el('span', '', s.name), el('span', '', mins(s.t.seconds)));
+      d.append(h, ...s.list.sort((a, b) => totals[b].seconds - totals[a].seconds).map(a => {
+        const kid = a.slice(s.id.length + 1);
+        return bar(kid ? s.kids[kid] || kid : MENU[s.id] || s.name.replace(/^\S+ /, ''), totals[a], max);
+      }));
+      return d;
+    }));
+    const unseen = [];
+    SECTIONS.forEach(([id, name, kids]) => {
+      if (id === 'front' || id === 'jobs' || id === 'shops' || !Object.keys(kids).length) { if (id !== 'front' && !Object.keys(totals).some(a => a === id || a.startsWith(id + '/'))) unseen.push(name); return; }
+      Object.keys(kids).forEach(k => { if (!totals[id + '/' + k]) unseen.push(name.split(' ')[0] + ' ' + kids[k]); });
+    });
+    $('newBox').hidden = !unseen.length;
+    $('unseen').replaceChildren(...unseen.map(u => el('span', '', u)));
+  }
+
+  $('copy').onclick = () => {
+    const byArea = {};
+    rows().forEach(r => { (byArea[r.area] = byArea[r.area] || []).push(r); });
+    const text = JSON.stringify({ app: 'athena-s-world', player: who, days: range || 'all', made: Track.dayOf(new Date()),
+      areas: Object.fromEntries(Object.keys(byArea).sort().map(a => [a, sum(byArea[a])])) }, null, 1);
+    const done = () => { $('said').textContent = 'Copied. Paste it into a chat with the tutor.'; };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => window.prompt('Copy this:', text));
+    else window.prompt('Copy this:', text);
+  };
+  $('forget').onclick = () => {
+    const name = PLAYERS.find(p => p[0] === who)[1];
+    if (!window.confirm(`Clear ${name}'s counts on this device? Earlier days already in the family database stay there; today starts again.`)) return;
+    try { localStorage.removeItem(Track.PREFIX + who); } catch (e) { /* blocked */ }
+    draw();
+  };
+
+  // Other devices, when the family is signed in
+  (async function () {
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem('athena.session')); } catch (e) { /* none */ }
+    remoteNote = s ? 'This device. Looking for other devices…' : 'This device only. Sign in (⚙️ in the game) to add your other devices.';
+    draw();
+    if (!s) return;
+    try {
+      const url = 'https://twvqvutrcobedvuhnzxq.supabase.co/rest/v1/athena_play?select=player,day,device,area,seconds,opens,tries,firsts,finished&order=day.desc&limit=1000&offset=';
+      const got = [];
+      for (let at = 0; at < 20000; at += 1000) {
+        const c = new AbortController(), t = setTimeout(() => c.abort(), 8000);
+        const res = await fetch(url + at, { signal: c.signal, headers: { apikey: 'sb_publishable_eqUo8HEdEB1hMQM4CpSVqA_9i6b0qCo', Authorization: 'Bearer ' + s.access_token } });
+        clearTimeout(t);
+        if (!res.ok) throw new Error(res.status === 401 ? 'open the game once to sign in again' : 'HTTP ' + res.status);
+        const page = await res.json();
+        got.push(...page);
+        if (page.length < 1000) break;
+      }
+      remote = got;
+      remoteNote = 'All the family\'s devices.';
+    } catch (e) { remoteNote = 'This device only. The other devices could not be read: ' + e.message + '.'; }
+    draw();
+  })();
+</script>
+</body>
+</html>
