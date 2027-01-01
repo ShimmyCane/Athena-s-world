@@ -6,7 +6,7 @@
   <title>Athena's world</title>
   <style>
     :root {
-      --paper: #FFF5EC;
+      --paper: #F3F8EE;
       --ink: #3b3a4a;
       --peach: #F9C8A8;
       --mint: #CDEFE0;
@@ -153,6 +153,7 @@
     }
     .side h2 { margin: 8px 0 0; font-size: 18px; }
     .stack { display: grid; gap: 10px; }
+    .btn.forSale { background: var(--peach); }
     .btn {
       min-height: 68px;
       width: 100%;
@@ -443,9 +444,10 @@
 
     @media print { .gear, .drawer, .errorsPanel { display: none !important; } }
   </style>
-  <link rel="stylesheet" href="sections/family.css?v=3.0.0">
-  <link rel="stylesheet" href="sections/friends.css?v=3.0.0">
-  <link rel="stylesheet" href="sections/explore.css?v=3.0.0">
+  <link rel="stylesheet" href="sections/family.css?v=3.1.0">
+  <link rel="stylesheet" href="sections/friends.css?v=3.1.0">
+  <link rel="stylesheet" href="sections/explore.css?v=3.1.0">
+  <link rel="stylesheet" href="sections/beach.css?v=3.1.0">
 </head>
 <body>
   <div class="pillRow">
@@ -576,6 +578,7 @@
       <label>Version log</label>
       <div>Now on version <span id="version"></span></div>
       <ul>
+        <li><b>3.1.0</b> 🏝️ The Island can be bought (200 credits). It has a palm hut and a lookout on a rock, a boat, a steaming mountain and a dolphin. New things: hammock, shell chime, sea chest, ship's wheel, lighthouse. 🐚 Beach walk: the tide goes out, and you choose what to take and what to leave. It wins a tide pool.</li>
         <li><b>3.0.0</b> V3: three new sections. 👪 Family life (make breakfast, teach the teddy, make a tune), 🤝 Making friends (six neighbours, and a picture you draw that hangs on your wall) and 🌍 Exploring the world (six places with a field notebook and a souvenir, and a story walk). A play tracker counts time in each area (⚙️). V2 is kept in ⚙️.</li>
         <li><b>2.3.1</b> Questions reviewed and some reworded. 🚩 Flag a question to note it for later; notes now record the screen, question and progress. A job trophy needs all five harder questions right first time. The first-pass choices are mixed up.</li>
         <li><b>2.3.0</b> Hired jobs offer five harder questions (🏆 Harder questions). Answer all five first time to win a job trophy: a small spinning 3-D object for the job. It goes in the bag, so any house can show it. Job questions now live in bank/jobs_round1.json.</li>
@@ -612,6 +615,17 @@
     </div>
   </div>
 
+  <div class="modal" id="buy" role="dialog" aria-labelledby="buyTitle" hidden>
+    <div class="card">
+      <div class="cheer" id="buyIcon" aria-hidden="true"></div>
+      <h2 id="buyTitle"></h2>
+      <p id="buyText"></p>
+      <p id="buyMoney"></p>
+      <button class="btn" id="buyYes" type="button"></button>
+      <button class="btn ghost" id="buyNo" type="button">Not now</button>
+    </div>
+  </div>
+
   <div class="modal" id="ready" hidden>
     <div class="card">
       <div class="cheer" aria-hidden="true">🌟</div>
@@ -631,19 +645,20 @@
     <button class="btn ghost" id="panelBack" type="button">🏠 Back to front page</button>
   </section>
 
-  <script src="lib/three.min.js?v=3.0.0"></script>
-  <script src="models.js?v=3.0.0"></script>
-  <script src="models3.js?v=3.0.0"></script>
-  <script src="world3d.js?v=3.0.0"></script>
-  <script src="content.js?v=3.0.0"></script>
-  <script src="people.js?v=3.0.0"></script>
-  <script src="tracker.js?v=3.0.0"></script>
-  <script src="sections/family.js?v=3.0.0"></script>
-  <script src="sections/friends.js?v=3.0.0"></script>
-  <script src="sections/explore.js?v=3.0.0"></script>
+  <script src="lib/three.min.js?v=3.1.0"></script>
+  <script src="models.js?v=3.1.0"></script>
+  <script src="models3.js?v=3.1.0"></script>
+  <script src="world3d.js?v=3.1.0"></script>
+  <script src="content.js?v=3.1.0"></script>
+  <script src="people.js?v=3.1.0"></script>
+  <script src="tracker.js?v=3.1.0"></script>
+  <script src="sections/family.js?v=3.1.0"></script>
+  <script src="sections/friends.js?v=3.1.0"></script>
+  <script src="sections/explore.js?v=3.1.0"></script>
+  <script src="sections/beach.js?v=3.1.0"></script>
   <script>
     // ---- Places, rooms and players. Edit these lists to change the game. ----
-    const VERSION = '3.0.0';
+    const VERSION = '3.1.0';
     // A place is a little world (ground) with one or more rooms. A room has a look (theme) and the things it needs.
     // cx, cz: where the room sits on the island; y: how high its floor is (the treehouse is up a tree).
     // The things are in models.js (ITEMS).
@@ -662,9 +677,17 @@
       { id: 'tower', name: 'Tall tower', icon: '🏢', ground: 'tower', rooms: [
         { id: 'tower', name: 'Tall tower', theme: 'tower', cx: 0, cz: 0, needs: ['window', 'bunkbed', 'lamp', 'plant'] }] }
     ];
+    // Places to buy with credits. Any time, in any order. walk: the section its outing button opens.
+    // Saved apart from the other places (v3.away), so V2 and 3.0.0, which don't know them, pass them on untouched.
+    const AWAY = [
+      { id: 'island', name: 'Island', icon: '🏝️', price: 200, ground: 'island', walk: { id: 'beach', label: '🐚 Go for a beach walk' },
+        pitch: 'A palm hut, a lookout on a rock, and a beach where the tide goes out.', rooms: [
+        { id: 'palmhut', name: 'Palm hut', icon: '🌴', theme: 'palmhut', cx: -9.5, cz: 0, needs: ['hammock', 'window', 'shellchime', 'seachest'] },
+        { id: 'lookout', name: 'Lookout', icon: '🔭', theme: 'lookout', cx: 10.5, cz: 0, y: 3, needs: ['shipwheel', 'window', 'lighthouse', 'chair'] }] }
+    ];
+    const ALL_PLACES = [...PLACES, ...AWAY];
     // Ideas for later. Shown locked, with the credits they will cost.
     const FUTURE = [
-      { name: 'Island', icon: '🏝️', price: 200 },
       { name: 'Bus', icon: '🚌', price: 150 },
       { name: 'Boat', icon: '⛵', price: 250 },
       { name: 'Airplane', icon: '✈️', price: 350 },
@@ -672,7 +695,7 @@
     ];
     const BIGGER_PRICE = 40;                                 // credits to make a room 8 × 8 instead of 5 × 5
     const ROOMS = {};
-    PLACES.forEach(P => P.rooms.forEach(r => { ROOMS[r.id] = { ...r, place: P.id }; }));
+    ALL_PLACES.forEach(P => P.rooms.forEach(r => { ROOMS[r.id] = { ...r, place: P.id }; }));
     // Players: each has their own game. Athena keeps the first save (and V1 shares it).
     const PROFILES = [
       { id: 'athena', name: 'Athena', icon: '👧', local: 'athena.save',       key: 'main' },
@@ -889,9 +912,20 @@
     let legacy = {};                                         // V1's houses and anything else this version does not use: kept as it is
     const V2_ROOM_IDS = ['cottage', 'farmhouse', 'barn', 'apartment', 'tower'];  // 2.0.0 saved its rooms in this order
     let bagExtra = [];                                       // bag things only a newer version knows: kept, not shown
-    const gameData = () => ({ ...legacy, bag: [...bag, ...bagExtra], credits, startGranted: true, trip, hired, answers,
+    const packRoom = R => ({ pos: { ...R.extra, ...placedCopy(R) }, done: R.done, big: R.big });
+    // Bought places: v3.away[place] = { at, rooms }. Anything in there that this version does not know stays as it is.
+    const owns = id => !!(legacy.v3 && legacy.v3.away && legacy.v3.away[id]);
+    function packV3() {
+      if (!legacy.v3 || !legacy.v3.away) return {};
+      const away = { ...legacy.v3.away };
+      AWAY.filter(P => owns(P.id)).forEach(P => {
+        away[P.id] = { ...away[P.id], rooms: { ...away[P.id].rooms, ...Object.fromEntries(P.rooms.map(r => [r.id, packRoom(rooms[r.id])])) } };
+      });
+      return { v3: { ...legacy.v3, away } };
+    }
+    const gameData = () => ({ ...legacy, ...packV3(), bag: [...bag, ...bagExtra], credits, startGranted: true, trip, hired, answers,
       world: { v: 3, place: placeIdx, room: roomId,
-        rooms: Object.fromEntries(Object.entries(rooms).map(([id, R]) => [id, { pos: { ...R.extra, ...placedCopy(R) }, done: R.done, big: R.big }])) } });
+        rooms: Object.fromEntries(PLACES.flatMap(P => P.rooms).map(r => [r.id, packRoom(rooms[r.id])])) } });
     function freshRooms() { return Object.fromEntries(Object.keys(ROOMS).map(id => [id, { pos: {}, extra: {}, history: [], done: false, big: false }])); }
     function resetGame() {
       legacy = {}; bag = []; bagExtra = []; credits = 50; trip = { visited: [], spent: 0 }; hired = []; answers = {};
@@ -912,7 +946,8 @@
       const w = d.world || {};
       let saved = {};
       if (Array.isArray(w.rooms)) w.rooms.forEach((r, i) => { if (V2_ROOM_IDS[i]) saved[V2_ROOM_IDS[i]] = r; });  // 2.0.0
-      else if (w.rooms && typeof w.rooms === 'object') saved = w.rooms;
+      else if (w.rooms && typeof w.rooms === 'object') saved = { ...w.rooms };
+      AWAY.filter(P => owns(P.id)).forEach(P => Object.assign(saved, legacy.v3.away[P.id].rooms));
       for (const id in rooms) {
         const r = saved[id], R = rooms[id];
         if (!r) continue;
@@ -920,8 +955,8 @@
         R.done = !!r.done;
         R.big = !!r.big;
       }
-      placeIdx = clamp(+w.place || 0, 0, unlockedCount() - 1);
-      roomId = PLACES[placeIdx].rooms.some(r => r.id === w.room) ? w.room : PLACES[placeIdx].rooms[0].id;
+      placeIdx = canOpen(+w.place) ? +w.place : clamp(+w.place || 0, 0, unlockedCount() - 1);
+      roomId = ALL_PLACES[placeIdx].rooms.some(r => r.id === w.room) ? w.room : ALL_PLACES[placeIdx].rooms[0].id;
     }
     // Nothing goes up for a player until their family copy has been looked at once (pulled), so a new device or a
     // slow connection never writes over a fuller game. baseline: when this device's copy was last saved before this visit.
@@ -999,7 +1034,7 @@
     const decorateList = () => [...needsOf(roomId), ...bag.filter(id => !needsOf(roomId).includes(id))];
     let rooms = freshRooms();
     const room = () => rooms[roomId];
-    const place = () => PLACES[placeIdx];
+    const place = () => ALL_PLACES[placeIdx];
     const placeDone = P => P.rooms.every(r => rooms[r.id].done);
     // Places open one after another: the next opens when the one before is all done
     function unlockedCount() {
@@ -1007,6 +1042,7 @@
       while (n < PLACES.length && placeDone(PLACES[n - 1])) n++;
       return n;
     }
+    const canOpen = i => i >= 0 && i < PLACES.length ? i < unlockedCount() : !!ALL_PLACES[i] && owns(ALL_PLACES[i].id);
     // Where the 3-D world gets the room sizes and siding
     const roomInfo = () => Object.fromEntries(place().rooms.map(r => [r.id, { big: rooms[r.id].big, siding: sidingOf(rooms[r.id]) }]));
     const sidingOf = R => Object.keys(R.pos).find(t => ITEMS[t].zone === 'siding' && R.pos[t].placed) || null;
@@ -1148,11 +1184,20 @@
     function finishRoom() {
       fanfare();
       const P = place();
+      $('next').dataset.walk = '';
       const left = P.rooms.find(r => !rooms[r.id].done);
       if (left) {
         $('donetext').textContent = `${ROOMS[roomId].name} is all decorated. Now the ${ROOMS[left.id].name.toLowerCase()}!`;
         $('next').textContent = `${left.icon || '➜'} Go to the ${ROOMS[left.id].name.toLowerCase()}`;
         $('next').dataset.room = left.id;
+        $('done').hidden = false;
+        return;
+      }
+      if (P.walk) {
+        $('donetext').textContent = `${P.name} is all decorated.`;
+        $('next').textContent = P.walk.label;
+        $('next').dataset.room = '';
+        $('next').dataset.walk = P.walk.id;
         $('done').hidden = false;
         return;
       }
@@ -1174,10 +1219,10 @@
     }
 
     function selectPlace(i) {
-      if (i >= unlockedCount()) return;
+      if (!canOpen(i)) return;
       discardUnplacedHeld();
       placeIdx = i;
-      roomId = PLACES[i].rooms[0].id;
+      roomId = ALL_PLACES[i].rooms[0].id;
       lastPlaced = null;
       setNoteContext(ROOMS[roomId].name, roomId);
       Track.area('home/' + roomId);
@@ -1185,6 +1230,29 @@
       if (has3d) World3D.resetView();
       saveGame();
       render();
+    }
+    // Buying a place: always asked first, because it costs a lot
+    function askBuy(P) {
+      const short = P.price - credits;
+      $('buyIcon').textContent = P.icon;
+      $('buyTitle').textContent = `${P.name} · 🪙 ${P.price}`;
+      $('buyText').textContent = P.pitch;
+      $('buyMoney').textContent = short > 0 ? `You have ${credits} credits. Save up ${short} more.` : `You have ${credits} credits. You will have ${-short} left.`;
+      $('buyYes').textContent = short > 0 ? '🎓 Earn some credits' : `${P.icon} Buy it`;
+      $('buyYes').onclick = () => { $('buy').hidden = true; if (short > 0) openLevel('learn'); else buyPlace(P); };
+      $('buy').hidden = false;
+    }
+    function buyPlace(P) {
+      if (owns(P.id) || credits < P.price) return;
+      credits -= P.price;
+      if (!legacy.v3 || typeof legacy.v3 !== 'object') legacy.v3 = {};
+      if (!legacy.v3.away || typeof legacy.v3.away !== 'object') legacy.v3.away = {};
+      legacy.v3.away[P.id] = { at: new Date().toISOString(), rooms: {} };
+      fanfare();
+      selectPlace(ALL_PLACES.indexOf(P));                    // saves too
+      if (has3d) World3D.setOutside(true);                   // the first look is from outside
+      render();
+      scrollTo({ top: 0, behavior: 'smooth' });              // portrait: the world is above the buttons
     }
     function selectRoom(id) {
       if (!place().rooms.some(r => r.id === id)) return;
@@ -1213,10 +1281,14 @@
       shops: 'Retail therapy is coming soon. The shops open here.',
       jobs:  'The job board goes here: 37 jobs to try.'
     };
+    // Outings from a bought place: they work like a section but have no tab on the front page
+    const OUTINGS = { beach: { id: 'beach', name: 'Beach walk', icon: '🐚', place: 'island' } };
+    const levelOf = id => LEVELS.find(l => l.id === id) || OUTINGS[id];
     let activeLevel = 'landing';
     // Lock rules (see convo v0.6): home and learning are open; the rest open with progress
     function isOpen(id) {
       if (id === 'home' || id === 'learn') return true;
+      if (OUTINGS[id]) return owns(OUTINGS[id].place);
       const v1 = Array.isArray(legacy.rooms) ? legacy.rooms : [];
       if (id === 'shops') return placeDone(PLACES[0]) || !!(v1[0] && v1[0].done);
       if (id === 'jobs') return PLACES.every(placeDone) || (v1.length >= 5 && v1.every(r => r && r.done));
@@ -1226,7 +1298,7 @@
       return false;
     }
     // ---- V3 sections (sections/*.js). Each keeps its own part of the save in v3[id]; v3[id].done lists finished activities. ----
-    const SECTION_KEYS = ['family', 'friends', 'world'];
+    const SECTION_KEYS = ['family', 'friends', 'world', 'beach'];
     const sectionData = id => {
       if (!legacy.v3 || typeof legacy.v3 !== 'object') legacy.v3 = {};
       const d = legacy.v3[id] = legacy.v3[id] && typeof legacy.v3[id] === 'object' ? legacy.v3[id] : {};
@@ -1246,6 +1318,7 @@
       thumb: itemId => has3d ? World3D.thumb(itemId) : '',
       sound: () => !!settings.sound,
       logError,
+      home: () => openLevel('home'),
       // Finish an activity: pays the first time only. Returns true the first time.
       finish(act, pay, itemId) {
         const d = sectionData(id), first = !d.done.includes(act);
@@ -1255,7 +1328,7 @@
         return first;
       },
       // Which activity is on screen: for the tracker and for notes ('' = the section's menu)
-      at(act, label) { Track.area(act ? id + '/' + act : id); setNoteContext(LEVELS.find(l => l.id === id).name + (label ? ' · ' + label : ''), id + (act ? '/' + act : '')); },
+      at(act, label) { Track.area(act ? id + '/' + act : id); setNoteContext(levelOf(id).name + (label ? ' · ' + label : ''), id + (act ? '/' + act : '')); },
       tried(firstTry) { Track.tally('tries'); if (firstTry) Track.tally('firsts'); },   // one question answered right; firstTry: no wrong tap before it
       drawing: { get: () => legacy.v3 && legacy.v3.drawing || null, set(d) { sectionData(id); legacy.v3.drawing = d; refreshDrawing(); saveGame(); } }
     });
@@ -1294,7 +1367,7 @@
       document.querySelectorAll('.bank').forEach(e => { e.textContent = '🪙 ' + credits + ' credits'; });
     }
     function showLevel(id) {
-      const L = LEVELS.find(l => l.id === id);
+      const L = levelOf(id);
       $('panelIcon').textContent = L.icon;
       $('panelTitle').textContent = L.name;
       $('panelText').hidden = true;
@@ -1611,7 +1684,8 @@
       renderBank();
     }
     function openLevel(id) {
-      const L = LEVELS.find(l => l.id === id);
+      if (OUTINGS[id] && !isOpen(id)) id = 'home';           // another player, who has not bought that place
+      const L = levelOf(id);
       leaveSections();
       activeLevel = id;
       $('landing').hidden = true;
@@ -1664,9 +1738,14 @@
       if (has3d) World3D.sync(Object.fromEntries(place().rooms.map(r => [r.id, rooms[r.id].pos])), held);
 
       // Side buttons: places (and the ones coming later), rooms, things
-      const open = unlockedCount();
-      $('houses').replaceChildren(...PLACES.map((P, i) => {
-        const locked = i >= open;
+      $('houses').replaceChildren(...ALL_PLACES.map((P, i) => {
+        if (P.price && !owns(P.id)) {
+          const b = button(`${P.icon} ${P.name} · 🪙 ${P.price}`);
+          b.classList.add('forSale');
+          b.onclick = () => askBuy(P);
+          return b;
+        }
+        const locked = !canOpen(i);
         const b = button((locked ? '🔒 ' : placeDone(P) ? '⭐ ' : '') + P.icon + ' ' + P.name);
         b.disabled = locked;
         b.setAttribute('aria-pressed', i === placeIdx);
@@ -1685,6 +1764,7 @@
         b.onclick = () => selectRoom(r.id);
         return b;
       }) : []));
+      if (place().walk) { const b = button(place().walk.label); b.classList.add('forSale'); b.onclick = () => openLevel(place().walk.id); $('roomPick').append(b); }
       const list = decorateList();
       const groups = [['Inside', list.filter(t => ITEMS[t].zone === 'floor' || ITEMS[t].zone === 'wall')],
                       ['Outside', list.filter(t => ITEMS[t].zone === 'outside')],
@@ -1785,10 +1865,12 @@
     $('version').textContent = VERSION;
     $('next').onclick = () => {
       $('done').hidden = true;
-      if ($('next').dataset.room) selectRoom($('next').dataset.room);
+      if ($('next').dataset.walk) openLevel($('next').dataset.walk);
+      else if ($('next').dataset.room) selectRoom($('next').dataset.room);
       else if (placeIdx + 1 < unlockedCount()) selectPlace(placeIdx + 1);
       else render();
     };
+    $('buyNo').onclick = () => { $('buy').hidden = true; };
     $('stay').onclick = () => { $('done').hidden = true; };
 
     // The ready pop-up: Yes goes on, No offers Replay underneath

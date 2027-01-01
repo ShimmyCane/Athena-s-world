@@ -23,3 +23,9 @@ General 3-D lessons (cut-away camera, toon shading, vendoring Three.js) are in t
 - **One class name, two looks.** `.mini` was both the front-page picture and the ✖ in settings, and the ✖ grew to fill the drawer.
 - **Look before the first upload.** A save made while the first cloud read was still on its way carried a newer time and won, so an old or empty device could replace the family's game. Now nothing goes up for a player until their cloud copy has been read once, and the compare uses the time from before this visit. Two games that never met: ask.
 - **Have someone else review what several people built.** The builders' own tests all passed; a separate reviewer then found eight real bugs, mostly where the parts meet (saving, leaving, switching player).
+
+## From the island (3.1.0, 2027-01-01)
+
+- **Put new kinds of data where old versions already pass it on.** Old versions rebuild `world.rooms` from the rooms they know, so a bought room there would vanish. `v3` is copied as a whole, so bought places live in `v3.away`.
+- **A bought place is not a step in the story.** Keep it in its own list, or "finish all the places" would start to need it.
+- **After a big change, scroll to what changed.** On a portrait iPad the buy button is far below the 3-D world, so the new island was off the screen.

@@ -594,6 +594,110 @@
     return g;
   }
 
+  // ---- The island (3.1.0) ----
+  // A hammock between two posts; the cloth swings
+  function hammock() {
+    const g = G();
+    [-2.1, 2.1].forEach(x => {
+      cyl(g, 0.16, 0.2, 3.0, C.brown, x, 1.5, 0, { seg: 10 });
+      cyl(g, 0.5, 0.6, 0.25, C.darkwood, x, 0.12, 0, { seg: 12 });
+    });
+    const swing = group(g, 0, 2.7, 0);
+    const N = 9;
+    for (let i = 0; i < N; i++) {                          // strips of cloth hanging in a curve
+      const k = i / (N - 1) * 2 - 1, x = k * 1.5;
+      box(swing, 0.4, 0.14, 1.5 - Math.abs(k) * 0.5, i % 2 ? C.butter : C.coral, x, -1.55 + k * k * 1.0, 0, { rz: k * 0.9, out: 0.05 });
+    }
+    [-1, 1].forEach(k => [-0.4, 0.4].forEach(z => limb(swing, [k * 1.62, -0.45, z], [k * 2.05, 0, 0], 0.04, 0.04, C.cream, FLAT)));
+    add(swing, new THREE.SphereGeometry(0.42, 14, 10), C.white, -0.95, -0.95, 0, { sx: 0.9, sy: 0.5, sz: 1.2, rz: -0.6 });
+    g.userData.parts = { swing };
+    return g;
+  }
+  // Shells on strings under a stick of driftwood (on the wall)
+  function shellchime() {
+    const g = G();
+    limb(g, [-1.1, 0.9, 0.25], [1.1, 1.0, 0.25], 0.1, 0.13, C.brown);
+    wire(g, [[-0.9, 0.95], [0, 1.45], [0.9, 1.0]], 0.035, INK, 0, 0, 0.25);
+    const strings = [-0.8, -0.4, 0, 0.4, 0.8].map((x, i) => {
+      const s = group(g, x, 0.95, 0.32), long = 1.0 + (i % 2) * 0.45;
+      cyl(s, 0.02, 0.02, long, INK, 0, -long / 2, 0, { seg: 5, outline: false });
+      const c = [C.pink, C.cream, C.peach, C.white, C.lilac][i];
+      bead(s, 0.13, C.sky, 0, -long * 0.45, 0, { out: 0.035 });
+      const fan = group(s, 0, -long - 0.2, 0);              // a scallop: ribs in a fan
+      for (let r = -2; r <= 2; r++) bead(fan, 0.13, c, r * 0.085, -0.02 - Math.cos(r * 0.5) * 0.08, 0, { sy: 2, sz: 0.5, rz: r * 0.28, out: 0.035 });
+      return s;
+    });
+    g.userData.parts = { strings };
+    return g;
+  }
+  // A sea chest. The lid opens, and there are shells inside, not gold
+  function seachest() {
+    const g = G();
+    box(g, 2.4, 1.1, 1.5, C.brown, 0, 0.6, 0);
+    [-0.85, 0.85].forEach(x => box(g, 0.2, 1.16, 1.56, C.gold, x, 0.6, 0, { out: 0.03 }));
+    box(g, 2.1, 0.06, 1.2, C.darkwood, 0, 1.16, 0, FLAT);
+    [[-0.65, C.pink], [-0.2, C.white], [0.25, C.peach], [0.68, C.lilac]].forEach(([x, c], i) => bead(g, 0.26, c, x, 1.28, i % 2 ? 0.2 : -0.15, { sy: 0.8, out: 0.04 }));
+    const lid = group(g, 0, 1.17, -0.75);                    // hinged at the back
+    const top = add(lid, new THREE.CylinderGeometry(0.75, 0.75, 2.4, 20, 1, false, 0, PI), C.brown, 0, 0, 0.75, { rz: PI / 2 });
+    top.scale.set(0.75, 1, 1);
+    [-0.85, 0.85].forEach(x => { const b = add(lid, new THREE.CylinderGeometry(0.78, 0.78, 0.2, 20, 1, false, 0, PI), C.gold, x, 0, 0.75, { rz: PI / 2, out: 0.03 }); b.scale.set(0.75, 1, 1); });
+    box(lid, 0.36, 0.42, 0.12, C.gold, 0, 0, 1.53, { out: 0.04 });
+    g.userData.parts = { lid };
+    return g;
+  }
+  // A ship's wheel (on the wall)
+  function shipwheel() {
+    const g = G(), turn = group(g, 0, 0, 0.35);
+    cyl(g, 0.2, 0.2, 0.3, C.darkwood, 0, 0, 0.15, { rx: PI / 2, seg: 12 });
+    ring(turn, 0.95, 0.13, C.wood, 0, 0, 0);
+    for (let i = 0; i < 4; i++) {
+      const a = i * PI / 4;
+      limb(turn, [-Math.cos(a) * 1.4, -Math.sin(a) * 1.4, 0], [Math.cos(a) * 1.4, Math.sin(a) * 1.4, 0], 0.07, 0.07, C.brown, { out: 0.045 });
+    }
+    cyl(turn, 0.3, 0.3, 0.24, C.gold, 0, 0, 0.02, { rx: PI / 2, seg: 16 });
+    bead(turn, 0.15, C.coral, 0, 1.4, 0, { out: 0.04 });      // one marked handle, so you can see it turn
+    g.userData.parts = { turn };
+    return g;
+  }
+  // A small lighthouse; the lamp goes round
+  function lighthouse() {
+    const g = G();
+    cyl(g, 1.0, 1.15, 0.35, C.grey, 0, 0.18, 0);
+    for (let i = 0; i < 4; i++) cyl(g, 0.78 - i * 0.09, 0.87 - i * 0.09, 0.75, i % 2 ? C.white : C.red, 0, 0.72 + i * 0.75, 0);
+    box(g, 0.45, 0.7, 0.1, C.darkwood, 0, 0.68, 0.84, { out: 0.04 });
+    cyl(g, 0.72, 0.72, 0.14, C.grey, 0, 3.42, 0);
+    cyl(g, 0.4, 0.4, 0.62, C.glass, 0, 3.8, 0, { opacity: 0.55, outline: false });
+    const beam = group(g, 0, 3.8, 0);
+    bead(beam, 0.2, C.butter, 0, 0, 0, { glow: 0.7, outline: false });
+    [1, -1].forEach(k => cone(beam, 0.3, 1.5, C.butter, k * 0.95, 0, 0, { rz: k * PI / 2, opacity: 0.45, outline: false }));
+    cone(g, 0.62, 0.6, C.red, 0, 4.4, 0);
+    bead(g, 0.1, C.gold, 0, 4.75, 0, { out: 0.03 });
+    g.userData.parts = { beam };
+    return g;
+  }
+  // A tide pool: a ring of rocks, a sea star, an anemone and a crab that walks sideways
+  function tidepool() {
+    const g = G();
+    cyl(g, 1.75, 1.85, 0.3, C.blue, 0, 0.15, 0, { out: 0.05 });
+    cyl(g, 1.55, 1.55, 0.03, C.sky, 0, 0.32, 0, { opacity: 0.6, outline: false });
+    for (let i = 0; i < 11; i++) { const a = i / 11 * TAU, r = 0.38 + (i * 7 % 4) * 0.06; bead(g, r, i % 3 ? C.grey : 0xB9B6C6, Math.cos(a) * 1.75, 0.25, Math.sin(a) * 1.75, { sy: 0.85 }); }
+    const star = group(g, -0.65, 0.4, 0.55);
+    for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; cone(star, 0.15, 0.55, C.orange, Math.cos(a) * 0.26, 0, Math.sin(a) * 0.26, { seg: 8, rz: -PI / 2, ry: 0, out: 0.035 }).rotation.set(0, -a, -PI / 2, 'YXZ'); }
+    bead(star, 0.18, C.orange, 0, 0.02, 0, { sy: 0.6, out: 0.03 });
+    const anemone = group(g, 0.7, 0.3, -0.55), arms = [];
+    cyl(anemone, 0.26, 0.32, 0.4, C.pink, 0, 0.2, 0, { seg: 14, out: 0.04 });
+    for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, t = group(anemone, Math.cos(a) * 0.19, 0.38, Math.sin(a) * 0.19); bead(t, 0.07, C.purple, 0, 0.16, 0, { sy: 2.6, out: 0.03 }); t.userData.a = a; arms.push(t); }
+    const crab = group(g, 0, 0.62, 1.72);                    // on the front rocks
+    bead(crab, 0.3, C.red, 0, 0.1, 0, { sx: 1.25, sy: 0.7 });
+    [-1, 1].forEach(k => {
+      bead(crab, 0.07, C.white, k * 0.12, 0.38, 0.12, { out: 0.03 }); bead(crab, 0.035, INK, k * 0.12, 0.38, 0.18, FLAT);
+      bead(crab, 0.14, C.red, k * 0.5, 0.2, 0.18, { out: 0.04 });
+      [-0.12, 0.08].forEach(z => limb(crab, [k * 0.3, 0.05, z], [k * 0.52, -0.16, z], 0.045, 0.035, C.red, { out: 0.025 }));
+    });
+    g.userData.parts = { crab, arms };
+    return g;
+  }
+
   const floor = (emoji, label, build, motion) => Object.assign({ emoji, label, zone: 'floor', build }, motion || {});
   Object.assign(window.ITEMS, {
     framedsong: { emoji: '🎼', label: 'framed song', zone: 'wall', build: framedsong },
@@ -641,6 +745,24 @@
         q.feet[1].position.y = 0.08 + Math.max(0, s) * 0.16;
       });
     })),
-    telescope: floor('🔭', 'telescope', telescope, moving(12, (p, t, L) => { p.turn.rotation.y = (t % L) / L * TAU; }))
+    telescope: floor('🔭', 'telescope', telescope, moving(12, (p, t, L) => { p.turn.rotation.y = (t % L) / L * TAU; })),
+    // the island
+    hammock: floor('🛌', 'hammock', hammock, moving(4, (p, t, L) => { p.swing.rotation.x = wave(t, L) * 0.2; })),
+    seachest: floor('🧰', 'sea chest', seachest, moving(6, (p, t, L) => {        // opens, stays open, closes, rests
+      const k = (t % L) / L, up = k < 0.15 ? k / 0.15 : k < 0.5 ? 1 : k < 0.65 ? (0.65 - k) / 0.15 : 0;
+      p.lid.rotation.x = -(1 - Math.cos(up * PI)) / 2 * 1.25;
+    })),
+    lighthouse: floor('🗼', 'lighthouse', lighthouse, moving(6, (p, t, L) => { p.beam.rotation.y = (t % L) / L * TAU; })),
+    tidepool: floor('🦀', 'tide pool', tidepool, moving(4, (p, t, L) => {
+      p.crab.position.x = wave(t, L) * 0.5;
+      p.crab.position.y = 0.62 + Math.abs(wave(t, L, 4)) * 0.06;
+      p.arms.forEach(a => { a.rotation.z = -Math.cos(a.userData.a) * 0.3 + wave(t, L, 1) * 0.18; a.rotation.x = Math.sin(a.userData.a) * 0.3; });
+    })),
+    shellchime: Object.assign({ emoji: '🐚', label: 'shell chime', zone: 'wall', build: shellchime }, moving(4, (p, t, L) => {
+      p.strings.forEach((s, i) => { s.rotation.z = wave(t, L, 1, i * 0.12) * 0.12; });
+    })),
+    shipwheel: Object.assign({ emoji: '☸️', label: "ship's wheel", zone: 'wall', build: shipwheel }, moving(8, (p, t, L) => {
+      p.turn.rotation.z = wave(t, L) * 1.2;
+    }))
   });
 })();
