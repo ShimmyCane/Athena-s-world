@@ -1,0 +1,19 @@
+/* The beach walk on the island (sections/beach.js) */
+.bwWrap { border: var(--line); border-radius: 24px; overflow: hidden; box-shadow: 0 4px 0 var(--ink); background: #FBE9A6; }
+.bwScene { display: block; width: 100%; height: auto; max-height: 52vh; }
+.bwSea { transition: transform 2.4s ease-in-out; }
+.bwWave { animation: bwWave 6s ease-in-out infinite; }
+@keyframes bwWave { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-40px, 9px); } }
+.bwFind[role="button"] { cursor: pointer; }
+.bwHit { fill: #fff; fill-opacity: 0; stroke: none; }
+.bwFind[role="button"] .bwHit { fill-opacity: 0.45; }
+.bwFind.on .bwHit { stroke: #3B3A4A; stroke-width: 5; stroke-dasharray: 12 9; }
+.bwFind:focus { outline: none; }
+.bwFind:focus-visible .bwHit { stroke: #3B3A4A; stroke-width: 6; }
+.bwCard { display: grid; gap: 10px; padding: 16px; background: #fff; border: var(--line); border-radius: 22px; }
+.levelBody .bwCard .feedback:empty { display: none; }
+.bwRow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bwClock { width: min(240px, 60vw); margin: 0 auto; display: block; }
+.bwPrize { width: 130px; height: 130px; margin: 0 auto; }
+.levelBody .bwAway { background: var(--mint); border-radius: 16px; padding: 12px; }
+@media (prefers-reduced-motion: reduce) { .bwWave { animation: none; } .bwSea { transition: none; } }

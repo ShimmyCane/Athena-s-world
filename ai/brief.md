@@ -1,11 +1,12 @@
 # Athena's world — brief
 
-Updated 2027-01-01. Version 3.0.0. Design history is in `../schematic.md` and `../convo/`.
+Updated 2027-01-01. Version 3.1.0. Design history is in `../schematic.md` and `../convo/`.
 
 ## What it is now
 - A decorating game in plain HTML, CSS and JS. No build step. Three.js r128 is vendored.
 - Players: Athena, Felix, Guest, each with a separate save.
-- Places (3-D): Cottage, Beach hut, Treehouse, Farm (Farmhouse and Barn), City apartment, Tall tower. They open one after another. Island, bus, boat, airplane and spaceship are shown locked (`FUTURE`).
+- Places (3-D): Cottage, Beach hut, Treehouse, Farm (Farmhouse and Barn), City apartment, Tall tower. They open one after another. Bus, boat, airplane and spaceship are shown locked (`FUTURE`).
+- Places to buy (`AWAY`): Island, 200 credits, any time. Two rooms (`palmhut`, `lookout`) and a beach walk (`sections/beach.js`, key `beach`, an `OUTINGS` entry with no tab): eight finds to take or leave as the tide goes out, then a clock sum. 6 credits and a tide pool, once. Buying does not count towards opening Get a job.
 - Sections: Home decor and Learning center are always open. Retail therapy opens after the first place, Get a job after all places. Family life opens after the first place, Making friends after one Family life activity, Exploring the world after one friend.
 - Family life: `breakfast` (clue puzzles and a table sum), `teddy` (the child teaches two-digit carrying), `tune` (three takes, choose one, name it). 6 credits each, once.
 - Making friends: `robin`, `kai`, `momo`, `lulu`, `otto`, `mimi` (branching stories, no right answer) and `draw` (a drawing that hangs on a wall). 4 credits each, once.
@@ -20,8 +21,13 @@ Updated 2027-01-01. Version 3.0.0. Design history is in `../schematic.md` and `.
 - Device: `athena.save`, `athena.save.felix`, `athena.save.guest`.
 - Family database (signed in only): `athena_saves` (keys `main`, `felix`, `guest`) `athena_notes` and `athena_play` (tracker counts; no delete from the browser). SQL in `../supabase/`.
 - V3 progress is in the save under `v3`: `family`, `friends`, `world` (each with a `done` list) and `drawing` (strokes, not an image). Typed words are kept exactly as typed.
+- Bought places are in `v3.away[place] = { at, rooms }`, not in `world.rooms`: V1, V2 and 3.0.0 pass `v3` on untouched but drop rooms they do not know.
 - Tracker counts on the device: `athena.track.<player>`. The tutor's reading guide is in `ShimmyCane/Index`, `03 Projects/My Curiosities/planning/play_tracker.md`.
 - Job content lives twice: `bank/jobs_round1.json` and `JOB_STEPS` in `content.js`. Change both.
+
+## Checked on 2027-01-01 (3.1.0, headless Chromium)
+- At 390, 820 and 1180 px: too few credits, buying, both rooms, the whole beach walk with a wrong tap and a reload halfway, V3 → V2 → V1 → V3, another player without the island, bigger rooms. No errors, no sideways scroll. The 3.0.0 unlock and save tests pass again.
+- Not checked: iPad and Safari.
 
 ## Checked on 2027-01-01 (3.0.0, headless Chromium)
 - Every V3 activity finished end to end at 390, 820 and 1180 px: no errors, no sideways scroll, saves hold after a reload.

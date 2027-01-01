@@ -8,7 +8,7 @@
 //   World3D.sync(posByRoom, heldId)           puts the things where the saved positions say
 //   World3D.turn(rad), zoom(f), resetView(), setOutside(bool), bounce(roomId, id), snapshot(w, h), thumb(id)
 (function () {
-  const { C, box, cyl, ball, cone, prism, G } = window.Toon;
+  const { C, add, box, cyl, ball, cone, prism, G } = window.Toon;
   const H = 5;          // wall height (one storey)
   const T = 0.45;       // wall thickness
   const SMALL = 5, BIG = 8; // half the inside of a room: 10 x 10, or 16 x 16 when made bigger
@@ -28,9 +28,11 @@
     farm:      { floor: C.wood,  floor2: C.brown,    wall: C.butter, trim: C.coral, skin: C.butter, roof: C.coral },
     barn:      { floor: C.hay,   floor2: C.gold,     wall: C.red,    trim: C.white, skin: C.red,    roof: C.white, planks: C.coral },
     city:      { floor: C.grey,  floor2: C.lilac,    wall: C.sky,    trim: C.white, skin: C.peach,  roof: null },
-    tower:     { floor: C.mint,  floor2: C.teal,     wall: C.lilac,  trim: C.white, skin: C.white,  roof: null }
+    tower:     { floor: C.mint,  floor2: C.teal,     wall: C.lilac,  trim: C.white, skin: C.white,  roof: null },
+    palmhut:   { floor: C.wood,  floor2: C.brown,    wall: C.cream,  trim: C.leaf,  skin: C.hay,    roof: C.hay },
+    lookout:   { floor: C.white, floor2: C.sky,      wall: C.mint,   trim: C.coral, skin: C.white,  roof: C.coral }
   };
-  const SKY = { cottage: 0xDFF3FB, beach: 0xD5F1FA, treehouse: 0xE3F4DA, farm: 0xE6F5DA, city: 0xE8E2F8, tower: 0xD3ECFF };
+  const SKY = { cottage: 0xDFF3FB, beach: 0xD5F1FA, treehouse: 0xE3F4DA, farm: 0xE6F5DA, city: 0xE8E2F8, tower: 0xD3ECFF, island: 0xCFF0F4 };
   // Siding bought at the Home Depot: the colour of the outside walls, and its lines
   const SIDING = {
     sidingmint:  { color: C.mint,       lines: 'h' },
@@ -40,7 +42,7 @@
   };
 
   let renderer, scene, camera, container, onTap;
-  let world = null, place = null, rooms = {}, decor = [], uppers = [], activeId = null;
+  let world = null, place = null, rooms = {}, decor = [], uppers = [], movers = [], activeId = null;
   const view = { az: Math.PI / 4, el: 0.62, zoomK: 1, panX: 0, panZ: 0, outside: false };
   let heldKey = null, ringMesh = null, clock0 = performance.now(), last = performance.now();
   let thumbRenderer = null;
@@ -118,6 +120,7 @@
     rooms = {};
     decor = [];
     uppers = [];
+    movers = [];
     scene.background = new THREE.Color(SKY[p.ground] || SKY.cottage);
     p.rooms.forEach(r => {
       const ri = (info && info[r.id]) || {};
@@ -158,6 +161,22 @@
       box(world, s.w + 20, 0.3, s.d + 20, C.blue, b.cx, -1.2, b.cz, { outline: false, opacity: 0.85 }); // the sea
       Object.values(rooms).forEach(R => [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, c]) =>
         cyl(world, 0.3, 0.3, 1.2, C.darkwood, R.cx + a * (R.half - 0.5), -0.6, R.cz + c * (R.half - 0.5), { seg: 8 })));
+    } else if (p.ground === 'island') {
+      // round sand, one layer on another, in a round sea
+      const w = b.w / 2 + 9, d = b.d / 2 + 9;
+      cyl(world, w + 16, w + 16, 0.3, C.blue, b.cx, -1.25, b.cz, { outline: false, opacity: 0.85, seg: 48, sz: (d + 16) / (w + 16) });
+      cyl(world, w + 1.6, w + 1.6, 0.3, C.sky, b.cx, -1.1, b.cz, { outline: false, seg: 48, sz: (d + 1.6) / (w + 1.6) });
+      cyl(world, w, w + 0.8, 1.0, C.butter, b.cx, -0.75, b.cz, { seg: 48, sz: d / w });
+      const foam = add(world, new THREE.TorusGeometry(1, 0.012, 6, 64), C.white, b.cx, -0.92, b.cz, { outline: false });
+      foam.rotation.x = Math.PI / 2; foam.castShadow = false;
+      movers.push(t => { const k = 1.5 + Math.sin(t * Math.PI / 3) * 0.9; foam.scale.set(w + k, d + k, 1); });   // the waves come in and go out
+      Object.values(rooms).filter(R => R.y > 1).forEach(R => {          // the rock under the lookout, and its steps
+        const s = R.half + T;
+        box(world, 2 * s + 1.4, R.y * 0.55, 2 * s + 1.4, 0xB9B6C6, R.cx, R.y * 0.275 - 0.25, R.cz);
+        box(world, 2 * s + 0.5, R.y * 0.5, 2 * s + 0.5, C.grey, R.cx, R.y * 0.75 - 0.42, R.cz);
+        const n = 5;
+        for (let i = 0; i < n; i++) box(world, 2.2, R.y * (n - i) / n, 0.7, C.wood, R.cx, R.y * (n - i) / n / 2 - 0.25, R.cz + s + 1.0 + i * 0.7);
+      });
     } else if (p.ground === 'treehouse') {
       island(b, 8, C.leaf, C.brown);
       Object.values(rooms).forEach(R => {
@@ -324,6 +343,49 @@
     g.position.y = y;
     return addDecor(g, x, z);
   }
+  // A little mountain with a puff of steam that goes up and starts again
+  function volcano(x, z) {
+    const g = G();
+    cyl(g, 1.3, 4.2, 6, C.terracotta, 0, 2.75, 0, { seg: 14 });
+    cyl(g, 1.45, 1.9, 0.9, C.coral, 0, 5.6, 0, { seg: 14 });
+    cyl(g, 1.0, 1.0, 0.1, C.orange, 0, 6.06, 0, { seg: 14, outline: false, glow: 0.4 });
+    [0, 1, 2].forEach(i => {
+      const puff = ball(g, 0.75, C.white, 0, 6, 0, { outline: false });
+      puff.castShadow = false;
+      movers.push(t => { const k = (t / 6 + i / 3) % 1; puff.position.set(Math.sin(k * 5) * 0.4, 6 + k * 4.5, 0); puff.scale.setScalar(0.01 + Math.sin(k * Math.PI) * (0.5 + k)); });
+    });
+    return addDecor(g, x, z);
+  }
+  // A jetty into the sea, with a rowing boat that rocks
+  function jetty(x, z) {
+    const g = G();
+    for (let i = 0; i < 7; i++) box(g, 2.2, 0.2, 0.9, i % 2 ? C.wood : C.brown, 0, 0, i * 1.0, { out: 0.05 });
+    [0.5, 5.5].forEach(k => [-1.1, 1.1].forEach(a => cyl(g, 0.16, 0.16, 2.2, C.darkwood, a, -0.3, k, { seg: 8 })));
+    const boat = G();
+    ball(boat, 1, C.coral, 0, 0, 0, { sx: 0.95, sy: 0.55, sz: 1.9 });
+    ball(boat, 1, C.cream, 0, 0.3, 0, { sx: 0.75, sy: 0.35, sz: 1.6, outline: false });
+    [-0.6, 0.5].forEach(k => box(boat, 1.5, 0.12, 0.4, C.wood, 0, 0.66, k, { out: 0.04 }));
+    boat.position.set(2.8, -0.75, 4.2);
+    g.add(boat);
+    movers.push(t => { boat.rotation.z = Math.sin(t * Math.PI / 2) * 0.09; boat.position.y = -0.75 + Math.sin(t * Math.PI / 2 + 1) * 0.1; });
+    return addDecor(g, x, z, true);
+  }
+  // A dolphin that swims a full ring round the island and leaps four times on the way
+  function dolphin(cx, cz, rx, rz) {
+    const d = G();
+    ball(d, 1, C.blue, 0, 0, 0, { sx: 1.5, sy: 0.6, sz: 0.55 });
+    ball(d, 0.5, C.sky, 1.45, -0.05, 0, { sx: 1.1, sy: 0.45, sz: 0.5 });
+    cone(d, 0.32, 0.8, C.blue, -0.1, 0.75, 0, { seg: 8, rz: 0.5 });
+    [-1, 1].forEach(k => box(d, 0.5, 0.12, 0.7, C.blue, -1.65, 0, k * 0.35, { ry: k * 0.5, out: 0.05 }));
+    world.add(d);
+    movers.push(t => {
+      const a = t / 32 * Math.PI * 2, hop = Math.sin(a * 4 * 2);      // eight arcs, every second one is under water
+      d.position.set(cx + Math.cos(a) * rx, -1.9 + Math.max(-0.4, hop) * 3, cz + Math.sin(a) * rz);
+      d.rotation.y = -a - Math.PI / 2;
+      d.rotation.z = Math.cos(a * 8) * 0.8;
+      d.visible = hop > -0.2;
+    });
+  }
   function buildOutside(p) {
     const b = bounds(), mx = b.w / 2 + 4.5, mz = b.d / 2 + 4.5, cx = b.cx, cz = b.cz;
     if (p.ground === 'cottage') {
@@ -333,6 +395,12 @@
     } else if (p.ground === 'beach') {
       palm(cx - mx, cz - mz); palm(cx + mx, cz - mz + 2); palm(cx - mx + 1, cz + mz - 1);
       umbrella(cx + mx - 1, cz + mz - 2); umbrella(cx - 2, cz + mz);
+    } else if (p.ground === 'island') {
+      volcano(cx, cz - mz - 0.5);
+      palm(cx - mx + 2, cz - mz + 3); palm(cx + mx - 2, cz - mz + 3); palm(cx - mx + 2, cz + mz - 3); palm(cx, cz + mz - 1);
+      umbrella(cx - 4, cz + mz);
+      jetty(cx + 3.5, cz + mz + 2.2);
+      dolphin(cx, cz, b.w / 2 + 16, b.d / 2 + 16);
     } else if (p.ground === 'treehouse') {
       tree(cx - mx, cz - mz, 1.2); tree(cx + mx, cz + mz, 0.9); tree(cx + mx, cz - mz, 0.8);
       flowers(cx - mx + 1, cz + mz - 2); flowers(cx + 2, cz + mz);
@@ -458,6 +526,7 @@
       const base = u.base === undefined ? (u.base = new THREE.Box3().setFromObject(u.obj).min.y) : u.base;
       u.obj.position.y = base * (1 - u.k);
     });
+    movers.forEach(m => m(t));
     decor.forEach(d => {
       const dx = d.x - A.cx, dz = d.z - A.cz, len = Math.hypot(dx, dz) || 1;
       const front = !out && !d.low && frontness(dx / len, dz / len) > 0.35;
