@@ -1,12 +1,13 @@
 # Athena's world — brief
 
-Updated 2027-01-01. Version 3.1.0. Design history is in `../schematic.md` and `../convo/`.
+Updated 2027-01-01. Version 3.2.0. Design history is in `../schematic.md` and `../convo/`.
 
 ## What it is now
 - A decorating game in plain HTML, CSS and JS. No build step. Three.js r128 is vendored.
 - Players: Athena, Felix, Guest, each with a separate save.
-- Places (3-D): Cottage, Beach hut, Treehouse, Farm (Farmhouse and Barn), City apartment, Tall tower. They open one after another. Bus, boat, airplane and spaceship are shown locked (`FUTURE`).
+- Places (3-D): Cottage, Beach hut, Treehouse, Farm (Farmhouse and Barn), City apartment, Tall tower. They open one after another. Bus, airplane and spaceship are shown locked (`FUTURE`).
 - Places to buy (`AWAY`): Island, 200 credits, any time. Two rooms (`palmhut`, `lookout`) and a beach walk (`sections/beach.js`, key `beach`, an `OUTINGS` entry with no tab): eight finds to take or leave as the tide goes out, then a clock sum. 6 credits and a tide pool, once. Buying does not count towards opening Get a job.
+- Boat (`AWAY`), 250 credits: `cabin` and `bridge` (Wheelhouse), and Sail to the island (`sections/sail.js`, key `sail`): plan a compass route on a 7 × 6 chart, then sail it. Trips `buoy`, `reef`, `wind` (straight north is stopped by the wind; zigzag). Any safe route is right. 6 credits and a ship in a bottle, once. `v3.sail.trip` is the next trip.
 - Sections: Home decor and Learning center are always open. Retail therapy opens after the first place, Get a job after all places. Family life opens after the first place, Making friends after one Family life activity, Exploring the world after one friend.
 - Family life: `breakfast` (clue puzzles and a table sum), `teddy` (the child teaches two-digit carrying), `tune` (three takes, choose one, name it). 6 credits each, once.
 - Making friends: `robin`, `kai`, `momo`, `lulu`, `otto`, `mimi` (branching stories, no right answer) and `draw` (a drawing that hangs on a wall). 4 credits each, once.
@@ -24,6 +25,10 @@ Updated 2027-01-01. Version 3.1.0. Design history is in `../schematic.md` and `.
 - Bought places are in `v3.away[place] = { at, rooms }`, not in `world.rooms`: V1, V2 and 3.0.0 pass `v3` on untouched but drop rooms they do not know.
 - Tracker counts on the device: `athena.track.<player>`. The tutor's reading guide is in `ShimmyCane/Index`, `03 Projects/My Curiosities/planning/play_tracker.md`.
 - Job content lives twice: `bank/jobs_round1.json` and `JOB_STEPS` in `content.js`. Change both.
+
+## Checked on 2027-01-01 (3.2.0, headless Chromium)
+- At 390, 820 and 1180 px: buying both places, both rooms, all three trips with a rock, a short plan, the chart's edge and the wind, a reload between trips and before landing, leaving while the boat moves. A separate solver finds a route for every trip. The save went through 3.1.0, 3.0.0, V2 and V1 and came back the same. No errors.
+- Not checked: iPad and Safari.
 
 ## Checked on 2027-01-01 (3.1.0, headless Chromium)
 - At 390, 820 and 1180 px: too few credits, buying, both rooms, the whole beach walk with a wrong tap and a reload halfway, V3 → V2 → V1 → V3, another player without the island, bigger rooms. No errors, no sideways scroll. The 3.0.0 unlock and save tests pass again.

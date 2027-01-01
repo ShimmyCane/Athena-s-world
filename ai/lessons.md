@@ -29,3 +29,10 @@ General 3-D lessons (cut-away camera, toon shading, vendoring Three.js) are in t
 - **Put new kinds of data where old versions already pass it on.** Old versions rebuild `world.rooms` from the rooms they know, so a bought room there would vanish. `v3` is copied as a whole, so bought places live in `v3.away`.
 - **A bought place is not a step in the story.** Keep it in its own list, or "finish all the places" would start to need it.
 - **After a big change, scroll to what changed.** On a portrait iPad the buy button is far below the 3-D world, so the new island was off the screen.
+
+## From the boat (3.2.0, 2027-01-01)
+
+- **Show the cause and the effect on one screen.** The Sail button and the chart did not fit together, so the boat could move out of sight. Side by side on wide screens; on tall ones, scroll the chart back before the boat moves.
+- **Let the wrong idea run.** "North" can be planned on the windy trip. The sail flaps, and the message says why. That teaches more than a greyed-out button.
+- **Pay when the work is done, not when the last button is tapped.** Closing the page before "Land on the island" would have lost the prize, so opening the chart again gives it.
+- **Move the sea, not the boat.** Rocking the whole scene would shift the walls and floor that taps are measured against.

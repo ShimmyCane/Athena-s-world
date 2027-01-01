@@ -1,0 +1,27 @@
+/* Sailing from the boat (sections/sail.js) */
+.slWrap { border: var(--line); border-radius: 24px; overflow: hidden; box-shadow: 0 4px 0 var(--ink); background: #BFE3F5; }
+.slChart { display: block; width: 100%; height: auto; max-height: 46vh; }
+.slBoat { transition: transform 0.4s ease-in-out; }
+.slWind { animation: slWind 3s linear infinite; }
+@keyframes slWind { 0% { transform: translateY(-120px); opacity: 0; } 25%, 75% { opacity: 1; } 100% { transform: translateY(600px); opacity: 0; } }
+.slCard { display: grid; gap: 10px; padding: 16px; background: #fff; border: var(--line); border-radius: 22px; }
+.slPlan { display: flex; flex-wrap: wrap; gap: 6px; min-height: 48px; align-items: center; justify-content: center; padding: 6px; border: 2px dashed var(--ink); border-radius: 14px; }
+.slPlan span { padding: 4px 10px; background: var(--butter); border: 2px solid var(--ink); border-radius: 999px; font-weight: 700; font-size: 16px; }
+.slPlan span.bad { background: var(--peach); border-style: dashed; }
+.slPlan i { opacity: 0.7; }
+.slPad { display: grid; grid-template-columns: repeat(3, minmax(64px, 96px)); gap: 8px; justify-content: center; }
+.levelBody .slPad .btn { padding: 0 4px; }
+.slRose { display: grid; place-items: center; font-size: 30px; }
+.slRow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.levelBody .slGo { background: var(--butter); }
+.slPrize { width: 130px; height: 130px; margin: 0 auto; }
+.levelBody .slAway { background: var(--mint); border-radius: 16px; padding: 12px; }
+@media (prefers-reduced-motion: reduce) { .slWind { animation: none; } .slBoat { transition: none; } }
+.slBoard { display: grid; gap: 12px; }
+.slWrap { scroll-margin-top: 112px; align-self: start; }
+@media (min-width: 900px) and (orientation: landscape) {        /* chart and buttons side by side */
+  .levelBody:has(.slBoard) { width: min(1060px, 100%); }
+  .slBoard { grid-template-columns: 1.15fr 1fr; align-items: start; }
+  .slChart { max-height: 62vh; }
+  .levelBody:has(.slBoard) .bank { max-width: none; }
+}

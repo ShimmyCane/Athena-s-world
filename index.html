@@ -6,7 +6,7 @@
   <title>Athena's world</title>
   <style>
     :root {
-      --paper: #F3F8EE;
+      --paper: #F0F6FA;
       --ink: #3b3a4a;
       --peach: #F9C8A8;
       --mint: #CDEFE0;
@@ -444,10 +444,11 @@
 
     @media print { .gear, .drawer, .errorsPanel { display: none !important; } }
   </style>
-  <link rel="stylesheet" href="sections/family.css?v=3.1.0">
-  <link rel="stylesheet" href="sections/friends.css?v=3.1.0">
-  <link rel="stylesheet" href="sections/explore.css?v=3.1.0">
-  <link rel="stylesheet" href="sections/beach.css?v=3.1.0">
+  <link rel="stylesheet" href="sections/family.css?v=3.2.0">
+  <link rel="stylesheet" href="sections/friends.css?v=3.2.0">
+  <link rel="stylesheet" href="sections/explore.css?v=3.2.0">
+  <link rel="stylesheet" href="sections/beach.css?v=3.2.0">
+  <link rel="stylesheet" href="sections/sail.css?v=3.2.0">
 </head>
 <body>
   <div class="pillRow">
@@ -578,6 +579,7 @@
       <label>Version log</label>
       <div>Now on version <span id="version"></span></div>
       <ul>
+        <li><b>3.2.0</b> ⛵ The Boat can be bought (250 credits). It has a cabin and a wheelhouse, a sail, gulls and waves. New things: porthole, life ring, ship's bell, compass. Sail to the island: plan a route with compass directions, round the rocks and into the wind. It wins a ship in a bottle.</li>
         <li><b>3.1.0</b> 🏝️ The Island can be bought (200 credits). It has a palm hut and a lookout on a rock, a boat, a steaming mountain and a dolphin. New things: hammock, shell chime, sea chest, ship's wheel, lighthouse. 🐚 Beach walk: the tide goes out, and you choose what to take and what to leave. It wins a tide pool.</li>
         <li><b>3.0.0</b> V3: three new sections. 👪 Family life (make breakfast, teach the teddy, make a tune), 🤝 Making friends (six neighbours, and a picture you draw that hangs on your wall) and 🌍 Exploring the world (six places with a field notebook and a souvenir, and a story walk). A play tracker counts time in each area (⚙️). V2 is kept in ⚙️.</li>
         <li><b>2.3.1</b> Questions reviewed and some reworded. 🚩 Flag a question to note it for later; notes now record the screen, question and progress. A job trophy needs all five harder questions right first time. The first-pass choices are mixed up.</li>
@@ -645,20 +647,21 @@
     <button class="btn ghost" id="panelBack" type="button">🏠 Back to front page</button>
   </section>
 
-  <script src="lib/three.min.js?v=3.1.0"></script>
-  <script src="models.js?v=3.1.0"></script>
-  <script src="models3.js?v=3.1.0"></script>
-  <script src="world3d.js?v=3.1.0"></script>
-  <script src="content.js?v=3.1.0"></script>
-  <script src="people.js?v=3.1.0"></script>
-  <script src="tracker.js?v=3.1.0"></script>
-  <script src="sections/family.js?v=3.1.0"></script>
-  <script src="sections/friends.js?v=3.1.0"></script>
-  <script src="sections/explore.js?v=3.1.0"></script>
-  <script src="sections/beach.js?v=3.1.0"></script>
+  <script src="lib/three.min.js?v=3.2.0"></script>
+  <script src="models.js?v=3.2.0"></script>
+  <script src="models3.js?v=3.2.0"></script>
+  <script src="world3d.js?v=3.2.0"></script>
+  <script src="content.js?v=3.2.0"></script>
+  <script src="people.js?v=3.2.0"></script>
+  <script src="tracker.js?v=3.2.0"></script>
+  <script src="sections/family.js?v=3.2.0"></script>
+  <script src="sections/friends.js?v=3.2.0"></script>
+  <script src="sections/explore.js?v=3.2.0"></script>
+  <script src="sections/beach.js?v=3.2.0"></script>
+  <script src="sections/sail.js?v=3.2.0"></script>
   <script>
     // ---- Places, rooms and players. Edit these lists to change the game. ----
-    const VERSION = '3.1.0';
+    const VERSION = '3.2.0';
     // A place is a little world (ground) with one or more rooms. A room has a look (theme) and the things it needs.
     // cx, cz: where the room sits on the island; y: how high its floor is (the treehouse is up a tree).
     // The things are in models.js (ITEMS).
@@ -683,13 +686,16 @@
       { id: 'island', name: 'Island', icon: '🏝️', price: 200, ground: 'island', walk: { id: 'beach', label: '🐚 Go for a beach walk' },
         pitch: 'A palm hut, a lookout on a rock, and a beach where the tide goes out.', rooms: [
         { id: 'palmhut', name: 'Palm hut', icon: '🌴', theme: 'palmhut', cx: -9.5, cz: 0, needs: ['hammock', 'window', 'shellchime', 'seachest'] },
-        { id: 'lookout', name: 'Lookout', icon: '🔭', theme: 'lookout', cx: 10.5, cz: 0, y: 3, needs: ['shipwheel', 'window', 'lighthouse', 'chair'] }] }
+        { id: 'lookout', name: 'Lookout', icon: '🔭', theme: 'lookout', cx: 10.5, cz: 0, y: 3, needs: ['shipwheel', 'window', 'lighthouse', 'chair'] }] },
+      { id: 'boat', name: 'Boat', icon: '⛵', price: 250, ground: 'boat', walk: { id: 'sail', label: '🧭 Sail to the island' },
+        pitch: 'A cabin and a wheelhouse, with a big sail. Plan a route and sail it.', rooms: [
+        { id: 'cabin', name: 'Cabin', icon: '🛏️', theme: 'cabin', cx: -9.5, cz: 0, y: 3, needs: ['bunkbed', 'porthole', 'lifering', 'lamp'] },
+        { id: 'bridge', name: 'Wheelhouse', icon: '☸️', theme: 'bridge', cx: 9.5, cz: 0, y: 3, needs: ['shipwheel', 'porthole', 'compass', 'shipsbell'] }] }
     ];
     const ALL_PLACES = [...PLACES, ...AWAY];
     // Ideas for later. Shown locked, with the credits they will cost.
     const FUTURE = [
       { name: 'Bus', icon: '🚌', price: 150 },
-      { name: 'Boat', icon: '⛵', price: 250 },
       { name: 'Airplane', icon: '✈️', price: 350 },
       { name: 'Spaceship', icon: '🚀', price: 500 }
     ];
@@ -1282,7 +1288,7 @@
       jobs:  'The job board goes here: 37 jobs to try.'
     };
     // Outings from a bought place: they work like a section but have no tab on the front page
-    const OUTINGS = { beach: { id: 'beach', name: 'Beach walk', icon: '🐚', place: 'island' } };
+    const OUTINGS = { beach: { id: 'beach', name: 'Beach walk', icon: '🐚', place: 'island' }, sail: { id: 'sail', name: 'Sail to the island', icon: '🧭', place: 'boat' } };
     const levelOf = id => LEVELS.find(l => l.id === id) || OUTINGS[id];
     let activeLevel = 'landing';
     // Lock rules (see convo v0.6): home and learning are open; the rest open with progress
@@ -1298,7 +1304,7 @@
       return false;
     }
     // ---- V3 sections (sections/*.js). Each keeps its own part of the save in v3[id]; v3[id].done lists finished activities. ----
-    const SECTION_KEYS = ['family', 'friends', 'world', 'beach'];
+    const SECTION_KEYS = ['family', 'friends', 'world', 'beach', 'sail'];
     const sectionData = id => {
       if (!legacy.v3 || typeof legacy.v3 !== 'object') legacy.v3 = {};
       const d = legacy.v3[id] = legacy.v3[id] && typeof legacy.v3[id] === 'object' ? legacy.v3[id] : {};

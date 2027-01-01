@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Play tracker · Athena's world</title>
   <style>
-    :root { --paper: #F3F8EE; --ink: #3b3a4a; --soft: #6b6978; --butter: #FBE9A6; --mint: #CDEFE0; --bar: #2F7F79; --track: #E6EFEC; --grid: #E4E0DA; --line: 3px solid var(--ink); }
+    :root { --paper: #F0F6FA; --ink: #3b3a4a; --soft: #6b6978; --butter: #FBE9A6; --mint: #CDEFE0; --bar: #2F7F79; --track: #E6EFEC; --grid: #E4E0DA; --line: 3px solid var(--ink); }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
     body { margin: 0; padding: 18px 16px 40px; background: var(--paper); color: var(--ink); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
@@ -79,8 +79,8 @@
   <p class="soft"><b>How to read this.</b> The clock runs only while the game is on the screen and someone has touched it in the last two minutes. "First time" means the right answer came before any wrong tap. Long time in one place can mean fun, or being stuck: ask. Words, stories and drawings are not counted here.</p>
 </main>
 
-<script src="content.js?v=3.1.0"></script>
-<script src="tracker.js?v=3.1.0"></script>
+<script src="content.js?v=3.2.0"></script>
+<script src="tracker.js?v=3.2.0"></script>
 <script>
   const $ = id => document.getElementById(id);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
@@ -88,16 +88,17 @@
   // Every area the game can report (keep in step with index.html and sections/)
   const SECTIONS = [
     ['front', '🏠 Front page', {}],
-    ['home', '🏡 Home decor', { cottage: 'Cottage', beach: 'Beach hut', treehouse: 'Treehouse', farmhouse: 'Farmhouse', barn: 'Barn', apartment: 'City apartment', tower: 'Tall tower', palmhut: 'Palm hut', lookout: 'Lookout' }],
+    ['home', '🏡 Home decor', { cottage: 'Cottage', beach: 'Beach hut', treehouse: 'Treehouse', farmhouse: 'Farmhouse', barn: 'Barn', apartment: 'City apartment', tower: 'Tall tower', palmhut: 'Palm hut', lookout: 'Lookout', cabin: 'Cabin', bridge: 'Wheelhouse' }],
     ['learn', '🎓 Learning center', {}],
     ['shops', '🛍️ Retail therapy', Object.fromEntries(SHOPS.map(s => [s.id, s.name]))],
     ['jobs', '💼 Get a job', Object.fromEntries(JOBS.map(j => [j.id, j.name]))],
     ['family', '👪 Family life', { breakfast: 'Make breakfast', teddy: 'Teach the teddy', tune: 'Make a tune' }],
     ['friends', '🤝 Making friends', { robin: 'Robin', kai: 'Kai', momo: 'Momo', lulu: 'Lulu', otto: 'Otto', mimi: 'Mimi', draw: 'Draw a picture' }],
     ['world', '🌍 Exploring the world', { pond: 'Pond', rainforest: 'Rainforest', savanna: 'Savanna', reef: 'Reef and sea', antarctica: 'Antarctica', desert: 'Desert at night', story: 'Story walk', notebook: 'My notebook' }],
-    ['beach', '🐚 Beach walk', { walk: 'The walk' }]
+    ['beach', '🐚 Beach walk', { walk: 'The walk' }],
+    ['sail', '🧭 Sail to the island', { buoy: 'To the buoy', reef: 'Round the reef', wind: 'Into the wind' }]
   ];
-  const MENU = { shops: 'Choosing a shop', jobs: 'The job board', family: 'The menu', friends: 'The street', world: 'The map', beach: 'Arriving' };
+  const MENU = { shops: 'Choosing a shop', jobs: 'The job board', family: 'The menu', friends: 'The street', world: 'The map', beach: 'Arriving', sail: 'The chart' };
   let who = 'athena', range = 30, remote = [], remoteNote = '';
   try { who = (JSON.parse(localStorage.getItem('athena.settings')) || {}).profile || who; } catch (e) { /* first visit */ }
 

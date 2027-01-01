@@ -698,6 +698,74 @@
     return g;
   }
 
+  // ---- The boat (3.2.0) ----
+  // A round window with the sea going up and down in it (on the wall)
+  function porthole() {
+    const g = G();
+    cyl(g, 1.05, 1.05, 0.24, C.gold, 0, 0, 0.12, { rx: PI / 2, seg: 28 });
+    cyl(g, 0.8, 0.8, 0.06, C.sky, 0, 0, 0.25, { rx: PI / 2, seg: 28, outline: false });
+    const sea = group(g, 0, 0, 0.3);                         // the lower half of a disc: tipping it tips the water
+    add(sea, new THREE.CircleGeometry(0.79, 28, PI, PI), C.blue, 0, 0, 0, FLAT);
+    for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; bead(g, 0.07, C.cream, Math.cos(a) * 0.92, Math.sin(a) * 0.92, 0.26, { out: 0.03 }); }
+    g.userData.parts = { sea };
+    return g;
+  }
+  // A life ring with a rope (on the wall)
+  function lifering() {
+    const g = G();
+    for (let i = 0; i < 8; i++) ring(g, 0.8, 0.26, i % 2 ? C.white : C.red, 0, 0, 0.28, { arc: TAU / 8, rz: i * TAU / 8, out: 0.05 });
+    for (let i = 0; i < 4; i++) { const a = i * TAU / 4; wire(g, [0, 0.25, 0.5, 0.75, 1].map(k => { const b = a + k * TAU / 4, r = 1.1 + Math.sin(k * PI) * 0.14; return [Math.cos(b) * r, Math.sin(b) * r]; }), 0.04, INK, 0, 0, 0.28); }
+    return g;
+  }
+  // A brass bell on a bracket (on the wall); it swings
+  function shipsbell() {
+    const g = G();
+    box(g, 0.9, 0.35, 0.2, C.darkwood, 0, 0.95, 0.1);
+    limb(g, [0, 0.95, 0.1], [0, 0.95, 0.75], 0.09, 0.09, C.brown);
+    const swing = group(g, 0, 0.88, 0.7);
+    dome(swing, 0.42, C.gold, 0, -0.55, 0);
+    cyl(swing, 0.42, 0.62, 0.5, C.gold, 0, -0.78, 0);
+    cyl(swing, 0.68, 0.68, 0.1, C.gold, 0, -1.04, 0, { out: 0.05 });
+    bead(swing, 0.13, C.dark, 0, -1.15, 0, { out: 0.03 });
+    wire(swing, [[0, -1.2], [0.06, -1.5], [0, -1.8]], 0.04, C.cream, 0, 0, 0);
+    bead(swing, 0.1, C.red, 0, -1.85, 0, { out: 0.03 });
+    g.userData.parts = { swing };
+    return g;
+  }
+  // A ship's compass on a stand; the needle wobbles and settles on north
+  function compass() {
+    const g = G();
+    cyl(g, 0.75, 0.9, 0.25, C.darkwood, 0, 0.13, 0);
+    cyl(g, 0.34, 0.5, 1.6, C.wood, 0, 1.0, 0);
+    cyl(g, 0.95, 0.7, 0.5, C.gold, 0, 2.0, 0);
+    cyl(g, 0.82, 0.82, 0.05, C.white, 0, 2.27, 0, FLAT);
+    for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; box(g, 0.05, 0.03, i % 2 ? 0.1 : 0.2, INK, Math.sin(a) * 0.68, 2.31, Math.cos(a) * 0.68, { ry: a, outline: false }); }
+    const needle = group(g, 0, 2.38, 0);
+    add(needle, new THREE.ConeGeometry(0.13, 0.6, 4), C.red, 0, 0, -0.3, { rx: -PI / 2, out: 0.025 });
+    add(needle, new THREE.ConeGeometry(0.13, 0.6, 4), C.white, 0, 0, 0.3, { rx: PI / 2, out: 0.025 });
+    bead(needle, 0.07, C.gold, 0, 0.1, 0, { out: 0.02 });
+    g.userData.parts = { needle };
+    return g;
+  }
+  // A ship in a bottle, on a wooden stand; the small ship rides the waves
+  function shipbottle() {
+    const g = G();
+    [-0.75, 0.75].forEach(x => box(g, 0.25, 0.6, 1.3, C.darkwood, x, 0.3, 0));
+    const y = 1.2;
+    cyl(g, 0.72, 0.72, 0.03, C.blue, 0, y - 0.28, 0, { outline: false, sx: 1.55, sz: 0.85 });
+    const ship = group(g, 0, y - 0.16, 0);
+    bead(ship, 0.3, C.coral, 0, 0, 0, { sx: 1.7, sy: 0.6, sz: 0.7, out: 0.03 });
+    cyl(ship, 0.03, 0.03, 0.75, C.brown, 0, 0.4, 0, { seg: 6, outline: false });
+    const sail = new THREE.Shape(); sail.moveTo(0.05, 0.1); sail.lineTo(0.5, 0.1); sail.lineTo(0.05, 0.68); sail.lineTo(0.05, 0.1);
+    add(ship, new THREE.ExtrudeGeometry(sail, { depth: 0.04, bevelEnabled: false }), C.white, 0, 0.08, -0.02, { out: 0.02 });
+    bead(g, 0.85, C.glass, 0, y, 0, { sx: 1.55, outline: false, opacity: 0.35 });
+    cyl(g, 0.24, 0.42, 0.7, C.glass, 1.5, y, 0, { rz: -PI / 2, outline: false, opacity: 0.45 });
+    ring(g, 0.27, 0.07, C.glass, 1.83, y, 0, { ry: PI / 2, out: 0.03 });
+    cyl(g, 0.2, 0.18, 0.35, C.wood, 1.98, y, 0, { rz: -PI / 2, out: 0.04 });
+    g.userData.parts = { ship };
+    return g;
+  }
+
   const floor = (emoji, label, build, motion) => Object.assign({ emoji, label, zone: 'floor', build }, motion || {});
   Object.assign(window.ITEMS, {
     framedsong: { emoji: '🎼', label: 'framed song', zone: 'wall', build: framedsong },
@@ -746,6 +814,12 @@
       });
     })),
     telescope: floor('🔭', 'telescope', telescope, moving(12, (p, t, L) => { p.turn.rotation.y = (t % L) / L * TAU; })),
+    // the boat
+    porthole: Object.assign({ emoji: '🔵', label: 'porthole', zone: 'wall', build: porthole }, moving(6, (p, t, L) => { p.sea.rotation.z = wave(t, L) * 0.16; })),
+    lifering: { emoji: '🛟', label: 'life ring', zone: 'wall', build: lifering },
+    shipsbell: Object.assign({ emoji: '🔔', label: "ship's bell", zone: 'wall', build: shipsbell }, moving(3, (p, t, L) => { p.swing.rotation.z = wave(t, L) * 0.28; })),
+    compass: floor('🧭', 'compass', compass, moving(8, (p, t, L) => { const k = (t % L) / L; p.needle.rotation.y = Math.sin(k * TAU * 4) * 0.7 * (1 - k) * Math.min(1, k * 8); })),
+    shipbottle: floor('🍾', 'ship in a bottle', shipbottle, moving(4, (p, t, L) => { p.ship.rotation.z = wave(t, L) * 0.1; p.ship.position.y = 1.04 + wave(t, L, 2) * 0.03; })),
     // the island
     hammock: floor('🛌', 'hammock', hammock, moving(4, (p, t, L) => { p.swing.rotation.x = wave(t, L) * 0.2; })),
     seachest: floor('🧰', 'sea chest', seachest, moving(6, (p, t, L) => {        // opens, stays open, closes, rests

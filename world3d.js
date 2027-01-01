@@ -30,9 +30,11 @@
     city:      { floor: C.grey,  floor2: C.lilac,    wall: C.sky,    trim: C.white, skin: C.peach,  roof: null },
     tower:     { floor: C.mint,  floor2: C.teal,     wall: C.lilac,  trim: C.white, skin: C.white,  roof: null },
     palmhut:   { floor: C.wood,  floor2: C.brown,    wall: C.cream,  trim: C.leaf,  skin: C.hay,    roof: C.hay },
+    cabin:     { floor: C.wood,  floor2: C.brown,    wall: C.cream,  trim: C.blue,  skin: C.white,  roof: C.sky,   flat: true },
+    bridge:    { floor: C.wood,  floor2: C.darkwood, wall: C.sky,    trim: C.coral, skin: C.white,  roof: C.coral, flat: true },
     lookout:   { floor: C.white, floor2: C.sky,      wall: C.mint,   trim: C.coral, skin: C.white,  roof: C.coral }
   };
-  const SKY = { cottage: 0xDFF3FB, beach: 0xD5F1FA, treehouse: 0xE3F4DA, farm: 0xE6F5DA, city: 0xE8E2F8, tower: 0xD3ECFF, island: 0xCFF0F4 };
+  const SKY = { cottage: 0xDFF3FB, beach: 0xD5F1FA, treehouse: 0xE3F4DA, farm: 0xE6F5DA, city: 0xE8E2F8, tower: 0xD3ECFF, island: 0xCFF0F4, boat: 0xD9EEFA };
   // Siding bought at the Home Depot: the colour of the outside walls, and its lines
   const SIDING = {
     sidingmint:  { color: C.mint,       lines: 'h' },
@@ -161,6 +163,23 @@
       box(world, s.w + 20, 0.3, s.d + 20, C.blue, b.cx, -1.2, b.cz, { outline: false, opacity: 0.85 }); // the sea
       Object.values(rooms).forEach(R => [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, c]) =>
         cyl(world, 0.3, 0.3, 1.2, C.darkwood, R.cx + a * (R.half - 0.5), -0.6, R.cz + c * (R.half - 0.5), { seg: 8 })));
+    } else if (p.ground === 'boat') {
+      // the sea, and a hull with a point at the front (+x). The sea moves; the boat stays still, so taps land where you look.
+      const L = b.w / 2 + 2.2, D = b.d / 2 + 2, y = Object.values(rooms)[0].y;
+      cyl(world, L + 30, L + 30, 0.3, C.blue, b.cx, -0.4, b.cz, { outline: false, opacity: 0.9, seg: 48 });
+      const hull = (grow, h, top, color, o) => {
+        const s = new THREE.Shape(), l = L + grow, d = D + grow;
+        s.moveTo(-l, -d * 0.8); s.quadraticCurveTo(-l, -d, -l + 2, -d); s.lineTo(l - 2, -d);
+        s.quadraticCurveTo(l + 4, -d * 0.8, l + 8, 0); s.quadraticCurveTo(l + 4, d * 0.8, l - 2, d);
+        s.lineTo(-l + 2, d); s.quadraticCurveTo(-l, d, -l, d * 0.8); s.lineTo(-l, -d * 0.8);
+        const geo = new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false, curveSegments: 10 });
+        geo.rotateX(Math.PI / 2);                              // depth now goes down from the top
+        return add(world, geo, color, b.cx, top, b.cz, o);
+      };
+      hull(0, y - 0.1, y - 0.4, C.coral);
+      hull(0.25, 0.55, y - 0.25, C.white);
+      hull(-0.5, 0.2, y - 0.16, C.wood, { outline: false });   // the deck
+      hull(0.9, 0.05, -0.18, C.white, { outline: false });     // foam where the hull meets the sea
     } else if (p.ground === 'island') {
       // round sand, one layer on another, in a round sea
       const w = b.w / 2 + 9, d = b.d / 2 + 9;
@@ -262,8 +281,11 @@
     // a roof, shown in the outside view
     if (th.roof) {
       const roof = G(), s = 2 * R.half + 2 * T + 0.8;
-      prism(roof, s, 3.2 + R.half * 0.15, s, th.roof, R.cx, R.y + H + 0.15, R.cz);
-      box(roof, 0.9, 1.6, 0.9, C.white, R.cx + R.half * 0.45, R.y + H + 2.0, R.cz - R.half * 0.3); // chimney
+      if (th.flat) {                                     // a boat's cabin: a flat top with a rim and a hatch
+        box(roof, s, 0.5, s, th.roof, R.cx, R.y + H + 0.4, R.cz);
+        box(roof, 2.4, 0.5, 2.4, C.white, R.cx - R.half * 0.3, R.y + H + 0.9, R.cz);
+      } else prism(roof, s, 3.2 + R.half * 0.15, s, th.roof, R.cx, R.y + H + 0.15, R.cz);
+      if (!th.flat) box(roof, 0.9, 1.6, 0.9, C.white, R.cx + R.half * 0.45, R.y + H + 2.0, R.cz - R.half * 0.3); // chimney
       world.add(roof);
       uppers.push({ obj: roof, k: 0 });
     }
@@ -370,6 +392,46 @@
     movers.push(t => { boat.rotation.z = Math.sin(t * Math.PI / 2) * 0.09; boat.position.y = -0.75 + Math.sin(t * Math.PI / 2 + 1) * 0.1; });
     return addDecor(g, x, z, true);
   }
+  // The mast between the cabins: two sails that fill and ease, and a flag
+  function mast(x, z, y) {
+    const g = G();
+    g.position.y = y;
+    cyl(g, 0.22, 0.32, 17, C.brown, 0, 8.5, 0);
+    cyl(g, 0.15, 0.15, 9, C.brown, -4.3, H + 2.4, 0, { rz: Math.PI / 2, seg: 10 });
+    const tri = (pts, c) => { const s = new THREE.Shape(); s.moveTo(...pts[0]); s.quadraticCurveTo(...pts[1], ...pts[2]); s.lineTo(...pts[3]); s.lineTo(...pts[0]); return add(g, new THREE.ExtrudeGeometry(s, { depth: 0.12, bevelEnabled: false, curveSegments: 8 }), c, 0, 0, 0, { out: 0.05 }); };
+    const main = tri([[-8.6, H + 2.8], [-5.5, H + 7.5], [-0.35, 16], [-0.35, H + 2.8]], C.white);
+    const jib = tri([[8.2, H + 2.4], [4.2, H + 7.2], [0.35, 15], [0.35, H + 2.4]], C.butter);
+    const flag = G(); flag.position.y = 16.6; box(flag, 1.8, 0.9, 0.1, C.coral, 0.95, 0, 0, { out: 0.04 }); g.add(flag);
+    movers.push(t => { const k = Math.sin(t * Math.PI / 3); main.rotation.y = 0.06 + k * 0.05; jib.rotation.y = -0.06 - k * 0.05; flag.rotation.y = 0.3 + Math.sin(t * Math.PI) * 0.25; });
+    return addDecor(g, x, z);
+  }
+  // A white wave top that runs along the boat from front to back, then starts again
+  function crest(cx, cz, L, D, i) {
+    const m = box(world, 2.6, 0.12, 0.28, C.white, 0, -0.18, 0, { outline: false });
+    m.castShadow = false;
+    const side = i % 2 ? 1 : -1, z = cz + side * (D + 3 + (i * 5 % 16)), span = 2 * L + 34;
+    movers.push(t => { const k = (t / 24 + i * 0.37) % 1; m.position.set(cx + span / 2 - k * span, -0.18, z); m.scale.x = 0.05 + Math.sin(k * Math.PI); });
+  }
+  function islet(x, z) {
+    const g = G();
+    cyl(g, 3, 3.6, 0.7, C.butter, 0, -0.1, 0);
+    ball(g, 1.9, C.leaf, 0, 0.3, 0, { sy: 0.7 });
+    return addDecor(g, x, z, true);
+  }
+  // A gull that glides in a circle
+  function gull(cx, y, cz, r, i) {
+    const g = G(), wings = [];
+    ball(g, 0.4, C.white, 0, 0, 0, { sx: 1.7, sy: 0.8, out: 0.05 });
+    cone(g, 0.12, 0.35, C.orange, 0.8, 0, 0, { rz: -Math.PI / 2, seg: 6, out: 0.03 });
+    [-1, 1].forEach(s => { const w = G(); box(w, 0.6, 0.09, 1.5, C.grey, 0, 0, s * 0.85, { out: 0.04 }); w.position.y = 0.12; g.add(w); wings.push([w, s]); });
+    world.add(g);
+    movers.push(t => {
+      const a = t / 16 * Math.PI * 2 + i * 2.1;
+      g.position.set(cx + Math.cos(a) * r, y, cz + Math.sin(a) * r);
+      g.rotation.y = -a - Math.PI / 2;
+      wings.forEach(([w, s]) => { w.rotation.x = -s * (0.15 + Math.sin(t * Math.PI + i) * 0.35); });
+    });
+  }
   // A dolphin that swims a full ring round the island and leaps four times on the way
   function dolphin(cx, cz, rx, rz) {
     const d = G();
@@ -395,6 +457,16 @@
     } else if (p.ground === 'beach') {
       palm(cx - mx, cz - mz); palm(cx + mx, cz - mz + 2); palm(cx - mx + 1, cz + mz - 1);
       umbrella(cx + mx - 1, cz + mz - 2); umbrella(cx - 2, cz + mz);
+    } else if (p.ground === 'boat') {
+      const y = Object.values(rooms)[0].y, L = b.w / 2 + 2.2, D = b.d / 2 + 2;
+      mast(cx, cz, y);
+      // a rail round the bow, and a winch
+      [[0.2, 0.93], [2.4, 0.72], [4.6, 0.4], [6.3, 0]].forEach(([a, k]) => (k ? [-1, 1] : [1]).forEach(s => { const g = G(); g.position.y = y - 0.2; cyl(g, 0.1, 0.1, 1.3, C.white, 0, 0.65, 0, { seg: 8 }); ball(g, 0.16, C.gold, 0, 1.35, 0, { out: 0.04 }); addDecor(g, cx + L + a, cz + s * k * (D - 0.8), true); }));
+      const winch = G(); winch.position.y = y - 0.15; cyl(winch, 0.45, 0.6, 0.9, C.gold, 0, 0.45, 0); cyl(winch, 0.65, 0.65, 0.2, C.brown, 0, 0.95, 0); addDecor(winch, cx + L + 2.6, cz, true);
+      for (let i = 0; i < 16; i++) crest(cx, cz, L, D, i);
+      islet(cx - L - 16, cz - D - 14); islet(cx + L + 12, cz - D - 20);
+      [0, 1, 2].forEach(i => gull(cx, y + 13 + i * 1.3, cz, 9 + i * 3, i));
+      dolphin(cx, cz, L + 15, D + 15);
     } else if (p.ground === 'island') {
       volcano(cx, cz - mz - 0.5);
       palm(cx - mx + 2, cz - mz + 3); palm(cx + mx - 2, cz - mz + 3); palm(cx - mx + 2, cz + mz - 3); palm(cx, cz + mz - 1);
