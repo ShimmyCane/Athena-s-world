@@ -733,5 +733,7 @@
   // Geometries are made per thing; materials are shared, so only geometries are freed
   function disposeTree(root) { root.traverse(o => { if (o.geometry && !o.userData.outline) o.geometry.dispose(); }); }
 
-  window.World3D = { init, showPlace, setActive, sync, bounce, turn, zoom, resetView, setOutside, isOutside, snapshot, thumb, frames, view, SIDING };
+  const forget = id => { delete thumbs[id]; };            // a thing whose look changed (the child's drawing)
+
+  window.World3D = { init, forget, showPlace, setActive, sync, bounce, turn, zoom, resetView, setOutside, isOutside, snapshot, thumb, frames, view, SIDING };
 })();
