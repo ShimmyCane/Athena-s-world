@@ -766,6 +766,88 @@
     return g;
   }
 
+  // ---- RVs (3.3.0) ----
+  // A small table between two benches
+  function dinette() {
+    const g = G();
+    [-1, 1].forEach(s => {
+      box(g, 1.1, 0.75, 2.2, C.wood, s * 1.55, 0.38, 0);
+      box(g, 1.1, 0.28, 2.2, C.coral, s * 1.5, 0.88, 0, { out: 0.05 });
+      box(g, 0.3, 1.4, 2.2, C.coral, s * 2.0, 1.55, 0, { out: 0.05 });
+    });
+    cyl(g, 0.14, 0.3, 1.5, C.grey, 0, 0.75, 0, { seg: 10 });
+    box(g, 1.7, 0.16, 2.0, C.cream, 0, 1.56, 0);
+    cyl(g, 0.38, 0.28, 0.1, C.white, -0.35, 1.7, 0.4, { out: 0.03 }); cyl(g, 0.16, 0.13, 0.34, C.sky, 0.4, 1.82, -0.3, { out: 0.035 });
+    bead(g, 0.16, C.red, -0.35, 1.84, 0.4, { out: 0.03 });
+    return g;
+  }
+  // A tiny kitchen: a sink, a stove with a steaming pot, and a cupboard
+  function kitchenette() {
+    const g = G();
+    box(g, 3.2, 1.7, 1.3, C.mint, 0, 0.85, 0); box(g, 3.4, 0.18, 1.5, C.wood, 0, 1.78, 0);
+    [-1.05, 0, 1.05].forEach(x => { box(g, 0.9, 1.2, 0.06, C.cream, x, 0.85, 0.68, { out: 0.035 }); bead(g, 0.07, C.gold, x + 0.28, 1.15, 0.76, { out: 0.025 }); });
+    box(g, 1.0, 0.05, 0.85, C.blue, -0.95, 1.88, 0, FLAT); wire(g, [[-0.95, 1.85, -0.5], [-0.95, 2.5, -0.5], [-0.95, 2.55, -0.2], [-0.95, 2.35, -0.1]], 0.06, C.grey, 0, 0, 0);
+    box(g, 1.3, 0.06, 1.0, C.dark, 0.85, 1.89, 0, FLAT);
+    cyl(g, 0.4, 0.36, 0.45, C.coral, 0.85, 2.15, 0, { out: 0.045 }); [-1, 1].forEach(s => bead(g, 0.09, C.dark, 0.85 + s * 0.48, 2.25, 0, { out: 0.02 }));
+    const steam = [0, 1, 2].map(() => { const q = bead(g, 0.15, C.white, 0.85, 2.5, 0, FLAT); q.castShadow = false; return q; });
+    g.userData.parts = { steam };
+    return g;
+  }
+  // A sofa that turns into a bed: the seat slides out and the back lies down
+  function foldbed() {
+    const g = G();
+    box(g, 3.4, 0.5, 1.5, C.wood, 0, 0.35, -0.7);
+    const seat = group(g, 0, 0.8, -0.7); box(seat, 3.3, 0.4, 1.5, C.blue, 0, 0, 0); box(seat, 0.2, 0.6, 1.3, C.wood, -1.4, -0.45, 0, { out: 0.04 }); box(seat, 0.2, 0.6, 1.3, C.wood, 1.4, -0.45, 0, { out: 0.04 });
+    const back = group(g, 0, 0.8, -1.4); box(back, 3.3, 1.5, 0.36, C.blue, 0, 0.78, 0);
+    [-0.85, 0.85].forEach(x => bead(back, 0.42, C.butter, x, 0.95, 0.3, { sx: 1.2, sz: 0.45, out: 0.04 }));
+    g.userData.parts = { seat, back };
+    return g;
+  }
+  // A small fridge with pictures on its door
+  function minifridge() {
+    const g = G();
+    box(g, 1.5, 2.3, 1.4, C.teal, 0, 1.25, 0); box(g, 1.52, 0.06, 0.06, INK, 0, 1.75, 0.7, FLAT);
+    [[1.35, 0.5], [2.05, 0.3]].forEach(([y, h]) => box(g, 0.12, h, 0.14, C.grey, 0.52, y, 0.76, { out: 0.03 }));
+    box(g, 0.42, 0.5, 0.03, C.white, -0.2, 1.25, 0.72, { out: 0.02 }); bead(g, 0.1, C.coral, -0.2, 1.25, 0.75, { sz: 0.3, outline: false });
+    bead(g, 0.1, C.butter, -0.4, 2.1, 0.72, { sz: 0.4, out: 0.02 });
+    strawberry(g, 0.5, 0.3, 2.42, 0); bead(g, 0.25, C.orange, -0.35, 2.65, 0.1, { out: 0.035 });
+    return g;
+  }
+  // A road map for the wall; a tiny camper drives round it
+  const LOOP = new THREE.CatmullRomCurve3([[-1.0, -0.45], [-0.75, 0.35], [-0.1, 0.1], [0.35, 0.5], [1.05, 0.3], [0.8, -0.4], [0.1, -0.55]].map(([x, y]) => new THREE.Vector3(x, y, 0)), true);
+  function roadmap() {
+    const g = G();
+    box(g, 3.0, 2.0, 0.12, C.wood, 0, 0, 0.06); box(g, 2.7, 1.7, 0.05, C.mint, 0, 0, 0.14, FLAT);
+    bead(g, 0.35, C.blue, 0.35, -0.1, 0.16, { sx: 1.2, sy: 0.7, sz: 0.1, outline: false });
+    [[-1.05, 0.55], [-0.82, 0.62]].forEach(([x, y]) => cone(g, 0.17, 0.36, C.lilac, x, y, 0.19, { seg: 4, outline: false }));
+    add(g, new THREE.TubeGeometry(LOOP, 70, 0.045, 5, true), C.dark, 0, 0, 0.18, FLAT);
+    [0, 0.3, 0.62].forEach((k, i) => { const q = LOOP.getPointAt(k); bead(g, 0.12, [C.red, C.gold, C.purple][i], q.x, q.y, 0.22, { out: 0.025 }); });
+    const car = group(g, 0, 0, 0.27); box(car, 0.32, 0.2, 0.1, C.white, 0, 0.1, 0, { out: 0.025 }); box(car, 0.32, 0.06, 0.11, C.coral, 0, 0.07, 0, FLAT);
+    [-0.09, 0.09].forEach(x => bead(car, 0.05, INK, x, 0, 0.02, FLAT));
+    g.userData.parts = { car };
+    return g;
+  }
+  // A string of little lights that take turns to glow
+  function stringlights() {
+    const g = G(), pts = [[-1.8, 0.5], [-0.9, 0.05], [0, 0.4], [0.9, 0.05], [1.8, 0.5]];
+    wire(g, pts, 0.035, INK, 0, 0, 0.15);
+    const curve = new THREE.CatmullRomCurve3(pts.map(([x, y]) => new THREE.Vector3(x, y, 0.15)));
+    const bulbs = [0.06, 0.2, 0.35, 0.5, 0.65, 0.8, 0.94].map((k, i) => { const q = curve.getPointAt(k), b = group(g, q.x, q.y - 0.24, 0.18); cyl(b, 0.07, 0.07, 0.1, C.dark, 0, 0.17, 0, { seg: 8, outline: false }); bead(b, 0.16, [C.butter, C.coral, C.teal, C.pink][i % 4], 0, 0, 0, { sy: 1.2, glow: 0.45, out: 0.03 }); return b; });
+    g.userData.parts = { bulbs };
+    return g;
+  }
+  // A toy camper with wheels that roll
+  function toycamper() {
+    const g = G(), rig = group(g, 0, 0, 0);
+    box(rig, 2.6, 1.3, 1.3, C.cream, -0.2, 1.1, 0); box(rig, 2.64, 0.3, 1.34, C.coral, -0.2, 0.85, 0, FLAT);
+    box(rig, 0.8, 0.7, 1.3, C.coral, 1.4, 0.8, 0); box(rig, 1.0, 0.5, 1.25, C.cream, 1.2, 1.55, 0);          // the bed over the cab
+    [-0.9, 0.1].forEach(x => [-1, 1].forEach(s => box(rig, 0.6, 0.45, 0.06, C.glass, x, 1.35, s * 0.67, { out: 0.03 })));
+    box(rig, 0.06, 0.35, 1.0, C.glass, 1.83, 0.95, 0, { out: 0.03 }); box(rig, 0.6, 0.2, 0.5, C.white, -0.7, 1.85, 0, { out: 0.035 });
+    const wheels = [-1.0, 1.1].flatMap(x => [-1, 1].map(s => { const w = group(rig, x, 0.38, s * 0.62); cyl(w, 0.38, 0.38, 0.22, C.dark, 0, 0, 0, { rx: PI / 2, seg: 18, out: 0.035 }); box(w, 0.5, 0.1, 0.25, C.grey, 0, 0, 0, FLAT); return w; }));
+    g.userData.parts = { rig, wheels };
+    return g;
+  }
+
   const floor = (emoji, label, build, motion) => Object.assign({ emoji, label, zone: 'floor', build }, motion || {});
   Object.assign(window.ITEMS, {
     framedsong: { emoji: '🎼', label: 'framed song', zone: 'wall', build: framedsong },
@@ -814,6 +896,20 @@
       });
     })),
     telescope: floor('🔭', 'telescope', telescope, moving(12, (p, t, L) => { p.turn.rotation.y = (t % L) / L * TAU; })),
+    // RVs
+    dinette: floor('🍽️', 'dinette', dinette),
+    kitchenette: floor('🍳', 'tiny kitchen', kitchenette, moving(3, (p, t, L) => {
+      p.steam.forEach((q, i) => { const k = ((t % L) / L + i / 3) % 1; q.position.set(0.85 + Math.sin(k * 6) * 0.1, 2.45 + k * 1.1, 0); q.scale.setScalar(0.05 + Math.sin(k * PI)); });
+    })),
+    foldbed: floor('🛋️', 'sofa bed', foldbed, moving(10, (p, t, L) => {       // a sofa, then a bed, then a sofa again
+      const k = (t % L) / L, up = k < 0.3 ? 0 : k < 0.45 ? (k - 0.3) / 0.15 : k < 0.85 ? 1 : (1 - k) / 0.15, e = (1 - Math.cos(up * PI)) / 2;
+      p.seat.position.z = -0.7 + e * 1.55;
+      p.back.rotation.x = e * PI / 2;
+    })),
+    minifridge: floor('🧊', 'mini fridge', minifridge),
+    toycamper: floor('🚐', 'toy camper', toycamper, moving(4, (p, t, L) => { const s = wave(t, L) * 0.45; p.rig.position.x = s; p.wheels.forEach(w => { w.rotation.z = -s / 0.38; }); })),
+    roadmap: Object.assign({ emoji: '🗺️', label: 'road map', zone: 'wall', build: roadmap }, moving(12, (p, t, L) => { const q = LOOP.getPointAt((t % L) / L); p.car.position.set(q.x, q.y, 0.27); })),
+    stringlights: Object.assign({ emoji: '💡', label: 'string lights', zone: 'wall', build: stringlights }, moving(4, (p, t, L) => { p.bulbs.forEach((b, i) => b.scale.setScalar(1 + wave(t, L, 2, i / 4) * 0.18)); })),
     // the boat
     porthole: Object.assign({ emoji: '🔵', label: 'porthole', zone: 'wall', build: porthole }, moving(6, (p, t, L) => { p.sea.rotation.z = wave(t, L) * 0.16; })),
     lifering: { emoji: '🛟', label: 'life ring', zone: 'wall', build: lifering },

@@ -6,7 +6,7 @@
   <title>Athena's world</title>
   <style>
     :root {
-      --paper: #F0F6FA;
+      --paper: #FBF4EC;
       --ink: #3b3a4a;
       --peach: #F9C8A8;
       --mint: #CDEFE0;
@@ -444,11 +444,12 @@
 
     @media print { .gear, .drawer, .errorsPanel { display: none !important; } }
   </style>
-  <link rel="stylesheet" href="sections/family.css?v=3.2.0">
-  <link rel="stylesheet" href="sections/friends.css?v=3.2.0">
-  <link rel="stylesheet" href="sections/explore.css?v=3.2.0">
-  <link rel="stylesheet" href="sections/beach.css?v=3.2.0">
-  <link rel="stylesheet" href="sections/sail.css?v=3.2.0">
+  <link rel="stylesheet" href="sections/family.css?v=3.3.0">
+  <link rel="stylesheet" href="sections/friends.css?v=3.3.0">
+  <link rel="stylesheet" href="sections/explore.css?v=3.3.0">
+  <link rel="stylesheet" href="sections/beach.css?v=3.3.0">
+  <link rel="stylesheet" href="sections/sail.css?v=3.3.0">
+  <link rel="stylesheet" href="sections/pack.css?v=3.3.0">
 </head>
 <body>
   <div class="pillRow">
@@ -579,6 +580,7 @@
       <label>Version log</label>
       <div>Now on version <span id="version"></span></div>
       <ul>
+        <li><b>3.3.0</b> 🚐 Four RV homes to buy: a camper van (60), a silver trailer (90), a school bus home (150, it was the locked bus) and a big motorhome with two rooms (200). Each is parked somewhere different, with a campfire. Make one bigger and its slide-outs come out. New things: dinette, tiny kitchen, sofa bed, mini fridge, road map, string lights. 🎒 Pack for a trip: fit everything in the cupboard. It wins a toy camper.</li>
         <li><b>3.2.0</b> ⛵ The Boat can be bought (250 credits). It has a cabin and a wheelhouse, a sail, gulls and waves. New things: porthole, life ring, ship's bell, compass. Sail to the island: plan a route with compass directions, round the rocks and into the wind. It wins a ship in a bottle.</li>
         <li><b>3.1.0</b> 🏝️ The Island can be bought (200 credits). It has a palm hut and a lookout on a rock, a boat, a steaming mountain and a dolphin. New things: hammock, shell chime, sea chest, ship's wheel, lighthouse. 🐚 Beach walk: the tide goes out, and you choose what to take and what to leave. It wins a tide pool.</li>
         <li><b>3.0.0</b> V3: three new sections. 👪 Family life (make breakfast, teach the teddy, make a tune), 🤝 Making friends (six neighbours, and a picture you draw that hangs on your wall) and 🌍 Exploring the world (six places with a field notebook and a souvenir, and a story walk). A play tracker counts time in each area (⚙️). V2 is kept in ⚙️.</li>
@@ -647,21 +649,22 @@
     <button class="btn ghost" id="panelBack" type="button">🏠 Back to front page</button>
   </section>
 
-  <script src="lib/three.min.js?v=3.2.0"></script>
-  <script src="models.js?v=3.2.0"></script>
-  <script src="models3.js?v=3.2.0"></script>
-  <script src="world3d.js?v=3.2.0"></script>
-  <script src="content.js?v=3.2.0"></script>
-  <script src="people.js?v=3.2.0"></script>
-  <script src="tracker.js?v=3.2.0"></script>
-  <script src="sections/family.js?v=3.2.0"></script>
-  <script src="sections/friends.js?v=3.2.0"></script>
-  <script src="sections/explore.js?v=3.2.0"></script>
-  <script src="sections/beach.js?v=3.2.0"></script>
-  <script src="sections/sail.js?v=3.2.0"></script>
+  <script src="lib/three.min.js?v=3.3.0"></script>
+  <script src="models.js?v=3.3.0"></script>
+  <script src="models3.js?v=3.3.0"></script>
+  <script src="world3d.js?v=3.3.0"></script>
+  <script src="content.js?v=3.3.0"></script>
+  <script src="people.js?v=3.3.0"></script>
+  <script src="tracker.js?v=3.3.0"></script>
+  <script src="sections/family.js?v=3.3.0"></script>
+  <script src="sections/friends.js?v=3.3.0"></script>
+  <script src="sections/explore.js?v=3.3.0"></script>
+  <script src="sections/beach.js?v=3.3.0"></script>
+  <script src="sections/sail.js?v=3.3.0"></script>
+  <script src="sections/pack.js?v=3.3.0"></script>
   <script>
     // ---- Places, rooms and players. Edit these lists to change the game. ----
-    const VERSION = '3.2.0';
+    const VERSION = '3.3.0';
     // A place is a little world (ground) with one or more rooms. A room has a look (theme) and the things it needs.
     // cx, cz: where the room sits on the island; y: how high its floor is (the treehouse is up a tree).
     // The things are in models.js (ITEMS).
@@ -692,10 +695,23 @@
         { id: 'cabin', name: 'Cabin', icon: '🛏️', theme: 'cabin', cx: -9.5, cz: 0, y: 3, needs: ['bunkbed', 'porthole', 'lifering', 'lamp'] },
         { id: 'bridge', name: 'Wheelhouse', icon: '☸️', theme: 'bridge', cx: 9.5, cz: 0, y: 3, needs: ['shipwheel', 'porthole', 'compass', 'shipsbell'] }] }
     ];
+    // RVs: one long room each (hx, hz: half its length and width), the motorhome two. spot: where it is parked.
+    // Add new places at the end of AWAY: a save remembers the open place by its number.
+    const PACK = { id: 'pack', label: '🎒 Pack for a trip' };
+    const rv = (id, name, icon, price, spot, pitch, rooms) => ({ id, name, icon, price, kind: 'rv', ground: 'camp', spot, walk: PACK, pitch, rooms });
+    AWAY.push(
+      rv('van', 'Camper van', '🚐', 60, 'forest', 'The smallest home on wheels, parked in the forest. The sofa turns into a bed.', [
+        { id: 'van', name: 'Camper van', theme: 'van', cx: 0, cz: 0, y: 1.9, hx: 5.5, hz: 3.4, needs: ['foldbed', 'kitchenette', 'stringlights', 'plant'] }]),
+      rv('trailer', 'Silver trailer', '🚙', 90, 'desert', 'A shiny trailer in the desert, and a truck to pull it.', [
+        { id: 'trailer', name: 'Silver trailer', theme: 'trailer', cx: 0, cz: 0, y: 1.9, hx: 6.5, hz: 3.6, needs: ['dinette', 'minifridge', 'window', 'lantern'] }]),
+      rv('skoolie', 'School bus home', '🚌', 150, 'lake', 'An old school bus that somebody turned into a home, beside a pond.', [
+        { id: 'skoolie', name: 'School bus home', theme: 'skoolie', cx: 0, cz: 0, y: 1.9, hx: 8.5, hz: 3.5, needs: ['bunkbed', 'kitchenette', 'roadmap', 'plant'] }]),
+      rv('motorhome', 'Big motorhome', '🚍', 200, 'mountain', 'The biggest one, with two rooms, up in the mountains.', [
+        { id: 'rvliving', name: 'Living room', icon: '🛋️', theme: 'motor', cx: 3.6, cz: 0, y: 1.9, hx: 5.8, hz: 3.7, needs: ['dinette', 'kitchenette', 'tv', 'window'] },
+        { id: 'rvbedroom', name: 'Bedroom', icon: '🛏️', theme: 'motor', cx: -7.7, cz: 0, y: 1.9, hx: 4.5, hz: 3.7, needs: ['bed', 'stringlights', 'mirror', 'lamp'] }]));
     const ALL_PLACES = [...PLACES, ...AWAY];
     // Ideas for later. Shown locked, with the credits they will cost.
     const FUTURE = [
-      { name: 'Bus', icon: '🚌', price: 150 },
       { name: 'Airplane', icon: '✈️', price: 350 },
       { name: 'Spaceship', icon: '🚀', price: 500 }
     ];
@@ -1288,13 +1304,14 @@
       jobs:  'The job board goes here: 37 jobs to try.'
     };
     // Outings from a bought place: they work like a section but have no tab on the front page
-    const OUTINGS = { beach: { id: 'beach', name: 'Beach walk', icon: '🐚', place: 'island' }, sail: { id: 'sail', name: 'Sail to the island', icon: '🧭', place: 'boat' } };
+    const OUTINGS = { beach: { id: 'beach', name: 'Beach walk', icon: '🐚', place: 'island' }, sail: { id: 'sail', name: 'Sail to the island', icon: '🧭', place: 'boat' },
+      pack: { id: 'pack', name: 'Pack for a trip', icon: '🎒', kind: 'rv' } };
     const levelOf = id => LEVELS.find(l => l.id === id) || OUTINGS[id];
     let activeLevel = 'landing';
     // Lock rules (see convo v0.6): home and learning are open; the rest open with progress
     function isOpen(id) {
       if (id === 'home' || id === 'learn') return true;
-      if (OUTINGS[id]) return owns(OUTINGS[id].place);
+      if (OUTINGS[id]) return AWAY.some(P => (P.id === OUTINGS[id].place || (P.kind && P.kind === OUTINGS[id].kind)) && owns(P.id));
       const v1 = Array.isArray(legacy.rooms) ? legacy.rooms : [];
       if (id === 'shops') return placeDone(PLACES[0]) || !!(v1[0] && v1[0].done);
       if (id === 'jobs') return PLACES.every(placeDone) || (v1.length >= 5 && v1.every(r => r && r.done));
@@ -1304,7 +1321,7 @@
       return false;
     }
     // ---- V3 sections (sections/*.js). Each keeps its own part of the save in v3[id]; v3[id].done lists finished activities. ----
-    const SECTION_KEYS = ['family', 'friends', 'world', 'beach', 'sail'];
+    const SECTION_KEYS = ['family', 'friends', 'world', 'beach', 'sail', 'pack'];
     const sectionData = id => {
       if (!legacy.v3 || typeof legacy.v3 !== 'object') legacy.v3 = {};
       const d = legacy.v3[id] = legacy.v3[id] && typeof legacy.v3[id] === 'object' ? legacy.v3[id] : {};
@@ -1744,7 +1761,8 @@
       if (has3d) World3D.sync(Object.fromEntries(place().rooms.map(r => [r.id, rooms[r.id].pos])), held);
 
       // Side buttons: places (and the ones coming later), rooms, things
-      $('houses').replaceChildren(...ALL_PLACES.map((P, i) => {
+      const placeBtn = P => {
+        const i = ALL_PLACES.indexOf(P);
         if (P.price && !owns(P.id)) {
           const b = button(`${P.icon} ${P.name} · 🪙 ${P.price}`);
           b.classList.add('forSale');
@@ -1757,7 +1775,9 @@
         b.setAttribute('aria-pressed', i === placeIdx);
         b.onclick = () => selectPlace(i);
         return b;
-      }), ...FUTURE.map(F => {
+      };
+      $('houses').replaceChildren(...PLACES.map(placeBtn), el('p', 'group', '🚐 RV homes'), ...AWAY.filter(P => P.kind === 'rv').map(placeBtn),
+        el('p', 'group', '🌊 By the sea'), ...AWAY.filter(P => P.kind !== 'rv').map(placeBtn), el('p', 'group', 'Coming later'), ...FUTURE.map(F => {
         const b = button(`🔒 ${F.icon} ${F.name} · 🪙 ${F.price}`);
         b.disabled = true;
         b.title = 'Coming later';
@@ -1802,7 +1822,8 @@
         b.onclick = () => pressItem(t);
         return b;
       }));
-      $('bigger').textContent = R.big ? '📐 This room is big' : `📐 Make this room bigger · 🪙 ${BIGGER_PRICE}`;
+      const rv = place().kind === 'rv';                      // an RV grows with slide-outs
+      $('bigger').textContent = R.big ? (rv ? '📐 The slide-outs are out' : '📐 This room is big') : `📐 ${rv ? 'Push out the slide-outs' : 'Make this room bigger'} · 🪙 ${BIGGER_PRICE}`;
       $('bigger').disabled = R.big || credits < BIGGER_PRICE;
       $('undo').disabled = !R.history.length;
 

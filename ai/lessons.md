@@ -36,3 +36,10 @@ General 3-D lessons (cut-away camera, toon shading, vendoring Three.js) are in t
 - **Let the wrong idea run.** "North" can be planned on the windy trip. The sail flaps, and the message says why. That teaches more than a greyed-out button.
 - **Pay when the work is done, not when the last button is tapped.** Closing the page before "Land on the island" would have lost the prize, so opening the chart again gives it.
 - **Move the sea, not the boat.** Rocking the whole scene would shift the walls and floor that taps are measured against.
+
+## From the RV homes (3.3.0, 2027-01-01)
+
+- **Give the room its own shape.** Rooms were square everywhere. Two numbers (`hx`, `hz`) and two small helpers (`along`, `reach`) made long rooms, and the old rooms did not change.
+- **Test taps with worked-out positions.** Guessed points on the screen missed the ends of a long room. Turning a room position into a screen position with the camera's own numbers checks the whole path.
+- **Say when help is not possible.** The packing helper solves from where the child is now. If that cannot work, it says to take something out, not just "try again".
+- **Use the real thing's own ideas.** An RV grows with slide-outs, and its sofa is also its bed. The game's rules got better by copying them.
