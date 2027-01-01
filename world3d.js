@@ -30,9 +30,15 @@
     city:      { floor: C.grey,  floor2: C.lilac,    wall: C.sky,    trim: C.white, skin: C.peach,  roof: null },
     tower:     { floor: C.mint,  floor2: C.teal,     wall: C.lilac,  trim: C.white, skin: C.white,  roof: null },
     palmhut:   { floor: C.wood,  floor2: C.brown,    wall: C.cream,  trim: C.leaf,  skin: C.hay,    roof: C.hay },
+    van:       { floor: C.wood,  floor2: C.brown,    wall: C.cream,  trim: C.teal,  skin: C.white,  roof: C.white,  rv: 'van',     band: C.teal },
+    trailer:   { floor: C.cream, floor2: C.peach,    wall: C.white,  trim: C.coral, skin: C.grey,   roof: C.grey,   rv: 'trailer', band: C.white },
+    skoolie:   { floor: C.wood,  floor2: C.darkwood, wall: C.mint,   trim: C.gold,  skin: C.gold,   roof: C.white,  rv: 'bus',     band: C.dark },
+    motor:     { floor: C.peach, floor2: C.terracotta, wall: C.cream, trim: C.purple, skin: C.cream, roof: C.white, rv: 'motor',   band: C.purple },
+    cabin:     { floor: C.wood,  floor2: C.brown,    wall: C.cream,  trim: C.blue,  skin: C.white,  roof: C.sky,   flat: true },
+    bridge:    { floor: C.wood,  floor2: C.darkwood, wall: C.sky,    trim: C.coral, skin: C.white,  roof: C.coral, flat: true },
     lookout:   { floor: C.white, floor2: C.sky,      wall: C.mint,   trim: C.coral, skin: C.white,  roof: C.coral }
   };
-  const SKY = { cottage: 0xDFF3FB, beach: 0xD5F1FA, treehouse: 0xE3F4DA, farm: 0xE6F5DA, city: 0xE8E2F8, tower: 0xD3ECFF, island: 0xCFF0F4 };
+  const SKY = { cottage: 0xDFF3FB, beach: 0xD5F1FA, treehouse: 0xE3F4DA, farm: 0xE6F5DA, city: 0xE8E2F8, tower: 0xD3ECFF, island: 0xCFF0F4, boat: 0xD9EEFA, forest: 0xE0F3E4, desert: 0xFDE9D6, lake: 0xD9F0FA, mountain: 0xE2E9F8 };
   // Siding bought at the Home Depot: the colour of the outside walls, and its lines
   const SIDING = {
     sidingmint:  { color: C.mint,       lines: 'h' },
@@ -121,10 +127,10 @@
     decor = [];
     uppers = [];
     movers = [];
-    scene.background = new THREE.Color(SKY[p.ground] || SKY.cottage);
+    scene.background = new THREE.Color(SKY[p.spot || p.ground] || SKY.cottage);
     p.rooms.forEach(r => {
       const ri = (info && info[r.id]) || {};
-      rooms[r.id] = { id: r.id, theme: r.theme, cx: r.cx, cz: r.cz, y: r.y || 0, half: ri.big ? BIG : SMALL, siding: ri.siding || null, things: {} };
+      rooms[r.id] = { id: r.id, theme: r.theme, cx: r.cx, cz: r.cz, y: r.y || 0, ...sizeOf(r, ri.big), siding: ri.siding || null, things: {} };
     });
     if (!rooms[activeId]) activeId = p.rooms[0].id;
     buildGround(p);
@@ -133,14 +139,22 @@
     scene.add(world);
     resize();
   }
+  // Half the inside of a room along x and z. An RV room gives its own (hx, hz); made bigger, its slide-outs come out.
+  const SLIDE = 2;
+  function sizeOf(r, big) {
+    const hx = r.hx || (big ? BIG : SMALL), hz = r.hz ? r.hz + (big ? SLIDE : 0) : big ? BIG : SMALL;
+    return { hx, hz, half: Math.max(hx, hz), baseHz: r.hz || hz };
+  }
+  const along = (R, W) => W.nx === 0 ? R.hx : R.hz;           // half the length of a wall
+  const reach = (R, W) => W.nx === 0 ? R.hz : R.hx;           // from the middle of the room to that wall
   function setActive(id) { if (rooms[id]) { activeId = id; view.panX = view.panZ = 0; resize(); } }
 
   // The extent of all the rooms, for sizing islands and buildings
   function bounds() {
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
     Object.values(rooms).forEach(R => {
-      x0 = Math.min(x0, R.cx - R.half - T); x1 = Math.max(x1, R.cx + R.half + T);
-      z0 = Math.min(z0, R.cz - R.half - T); z1 = Math.max(z1, R.cz + R.half + T);
+      x0 = Math.min(x0, R.cx - R.hx - T); x1 = Math.max(x1, R.cx + R.hx + T);
+      z0 = Math.min(z0, R.cz - R.hz - T); z1 = Math.max(z1, R.cz + R.hz + T);
     });
     return { x0, x1, z0, z1, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, w: x1 - x0, d: z1 - z0 };
   }
@@ -161,6 +175,28 @@
       box(world, s.w + 20, 0.3, s.d + 20, C.blue, b.cx, -1.2, b.cz, { outline: false, opacity: 0.85 }); // the sea
       Object.values(rooms).forEach(R => [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, c]) =>
         cyl(world, 0.3, 0.3, 1.2, C.darkwood, R.cx + a * (R.half - 0.5), -0.6, R.cz + c * (R.half - 0.5), { seg: 8 })));
+    } else if (p.ground === 'camp') {
+      const land = { forest: [C.leaf, C.brown], desert: [C.hay, C.terracotta], lake: [C.sage, C.brown], mountain: [C.mint, C.grey] }[p.spot];
+      const s = island(b, 9, land[0], land[1]), R0 = Object.values(rooms)[0];
+      box(world, s.w, 0.06, 2 * R0.baseHz + 3, p.spot === 'desert' ? C.peach : C.grey, b.cx, -0.22, b.cz, { outline: false });   // where it drove in
+      chassis(b, R0, THEMES[R0.theme]);
+    } else if (p.ground === 'boat') {
+      // the sea, and a hull with a point at the front (+x). The sea moves; the boat stays still, so taps land where you look.
+      const L = b.w / 2 + 2.2, D = b.d / 2 + 2, y = Object.values(rooms)[0].y;
+      cyl(world, L + 30, L + 30, 0.3, C.blue, b.cx, -0.4, b.cz, { outline: false, opacity: 0.9, seg: 48 });
+      const hull = (grow, h, top, color, o) => {
+        const s = new THREE.Shape(), l = L + grow, d = D + grow;
+        s.moveTo(-l, -d * 0.8); s.quadraticCurveTo(-l, -d, -l + 2, -d); s.lineTo(l - 2, -d);
+        s.quadraticCurveTo(l + 4, -d * 0.8, l + 8, 0); s.quadraticCurveTo(l + 4, d * 0.8, l - 2, d);
+        s.lineTo(-l + 2, d); s.quadraticCurveTo(-l, d, -l, d * 0.8); s.lineTo(-l, -d * 0.8);
+        const geo = new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false, curveSegments: 10 });
+        geo.rotateX(Math.PI / 2);                              // depth now goes down from the top
+        return add(world, geo, color, b.cx, top, b.cz, o);
+      };
+      hull(0, y - 0.1, y - 0.4, C.coral);
+      hull(0.25, 0.55, y - 0.25, C.white);
+      hull(-0.5, 0.2, y - 0.16, C.wood, { outline: false });   // the deck
+      hull(0.9, 0.05, -0.18, C.white, { outline: false });     // foam where the hull meets the sea
     } else if (p.ground === 'island') {
       // round sand, one layer on another, in a round sea
       const w = b.w / 2 + 9, d = b.d / 2 + 9;
@@ -210,9 +246,9 @@
     }
     // the floor of each room, with boards or tiles
     Object.values(rooms).forEach(R => {
-      const th = THEMES[R.theme] || THEMES.cottage, s = 2 * R.half;
-      box(world, s + 2 * T, 0.4, s + 2 * T, th.floor, R.cx, R.y - 0.2, R.cz);
-      for (let i = 1; i < R.half; i++) box(world, s, 0.02, 0.12, th.floor2, R.cx, R.y + 0.005, R.cz - R.half + i * 2, { outline: false });
+      const th = THEMES[R.theme] || THEMES.cottage, s = 2 * R.hx;
+      box(world, s + 2 * T, 0.4, 2 * R.hz + 2 * T, th.floor, R.cx, R.y - 0.2, R.cz);
+      for (let i = 1; i < R.hz; i++) box(world, s, 0.02, 0.12, th.floor2, R.cx, R.y + 0.005, R.cz - R.hz + i * 2, { outline: false });
     });
   }
 
@@ -239,21 +275,22 @@
     Object.keys(WALLS).forEach(side => {
       const W = WALLS[side];
       const g = G();
-      const along = W.nx === 0;
-      const len = 2 * R.half + 2 * T;
-      const bx = (w, d) => along ? [w, d] : [d, w];
+      const long = W.nx === 0;
+      const len = 2 * along(R, W) + 2 * T;
+      const bx = (w, d) => long ? [w, d] : [d, w];
       const [w1, d1] = bx(len, T);
       box(g, w1, H, d1, th.wall, 0, H / 2, 0);
       if (th.planks) for (let i = 1; i < 6; i++) { const [a, c] = bx(len, T + 0.04); box(g, a, 0.06, c, th.planks, 0, i * 0.85, 0, { outline: false }); }
-      if (th.stripes) for (let i = 0; i < len / 1.2; i++) { const x = -len / 2 + 0.6 + i * 1.2; if (i % 2) box(g, along ? 0.6 : T + 0.03, H, along ? T + 0.03 : 0.6, th.stripes, along ? x : 0, H / 2, along ? 0 : x, { outline: false }); }
+      if (th.stripes) for (let i = 0; i < len / 1.2; i++) { const x = -len / 2 + 0.6 + i * 1.2; if (i % 2) box(g, long ? 0.6 : T + 0.03, H, long ? T + 0.03 : 0.6, th.stripes, long ? x : 0, H / 2, long ? 0 : x, { outline: false }); }
       // the outside skin
       const [w2, d2] = bx(len + 0.12, 0.12);
       const skinOff = T / 2 + 0.06;
-      box(g, w2, H, d2, skin, along ? 0 : W.nx * skinOff, H / 2, along ? W.nz * skinOff : 0);
-      if (sd) skinLines(g, sd, along, len, W, skinOff);
+      box(g, w2, H, d2, skin, long ? 0 : W.nx * skinOff, H / 2, long ? W.nz * skinOff : 0);
+      if (sd) skinLines(g, sd, long, len, W, skinOff);
+      if (th.rv) rvSkin(g, th, long, len, W, skinOff, side === 's' && R === Object.values(rooms)[0]);
       const [w3, d3] = bx(len + 0.3, T + 0.4);
       box(g, w3, 0.3, d3, th.trim, 0, H, 0); // top trim
-      g.position.set(R.cx + W.nx * (R.half + T / 2), R.y, R.cz + W.nz * (R.half + T / 2));
+      g.position.set(R.cx + W.nx * (R.hx + T / 2), R.y, R.cz + W.nz * (R.hz + T / 2));
       world.add(g);
       const mounts = G(), outMounts = G();
       world.add(mounts); world.add(outMounts);
@@ -261,9 +298,18 @@
     });
     // a roof, shown in the outside view
     if (th.roof) {
-      const roof = G(), s = 2 * R.half + 2 * T + 0.8;
-      prism(roof, s, 3.2 + R.half * 0.15, s, th.roof, R.cx, R.y + H + 0.15, R.cz);
-      box(roof, 0.9, 1.6, 0.9, C.white, R.cx + R.half * 0.45, R.y + H + 2.0, R.cz - R.half * 0.3); // chimney
+      const roof = G(), s = 2 * R.hx + 2 * T + 0.8, d = 2 * R.hz + 2 * T + 0.5;
+      if (th.rv) {                                         // rounded for a van or a trailer, flat for a bus or a motorhome
+        if (th.rv === 'bus' || th.rv === 'motor') box(roof, s - 0.5, 0.5, d, th.roof, R.cx, R.y + H + 0.4, R.cz);
+        else add(roof, new THREE.CylinderGeometry(d / 2, d / 2, s - 0.5, 28, 1, false, 0, Math.PI), th.roof, R.cx, R.y + H + 0.1, R.cz, { rz: Math.PI / 2 }).scale.set(0.3, 1, 1);
+        const top = R.y + H + (th.rv === 'bus' || th.rv === 'motor' ? 0.65 : d * 0.15);
+        box(roof, 1.6, 0.6, 1.4, C.white, R.cx - R.hx * 0.4, top + 0.25, R.cz);                       // the air conditioner
+        box(roof, 2.6, 0.12, 1.8, C.dark, R.cx + R.hx * 0.35, top + 0.1, R.cz, { out: 0.04 });        // a solar panel
+      } else if (th.flat) {                                     // a boat's cabin: a flat top with a rim and a hatch
+        box(roof, s, 0.5, s, th.roof, R.cx, R.y + H + 0.4, R.cz);
+        box(roof, 2.4, 0.5, 2.4, C.white, R.cx - R.half * 0.3, R.y + H + 0.9, R.cz);
+      } else prism(roof, s, 3.2 + R.half * 0.15, s, th.roof, R.cx, R.y + H + 0.15, R.cz);
+      if (!th.flat && !th.rv) box(roof, 0.9, 1.6, 0.9, C.white, R.cx + R.half * 0.45, R.y + H + 2.0, R.cz - R.half * 0.3); // chimney
       world.add(roof);
       uppers.push({ obj: roof, k: 0 });
     }
@@ -370,6 +416,165 @@
     movers.push(t => { boat.rotation.z = Math.sin(t * Math.PI / 2) * 0.09; boat.position.y = -0.75 + Math.sin(t * Math.PI / 2 + 1) * 0.1; });
     return addDecor(g, x, z, true);
   }
+  // ---- RVs: a long room on wheels ----
+  // Painted on the outside walls (it folds down with them): a stripe, and windows along the long sides
+  function rvSkin(g, th, long, len, W, off, door) {
+    const o = off + 0.07, put = (w, h, a, y, c, d, k) => box(g, long ? w : d, h, long ? d : w, c, long ? a : W.nx * (o + (k || 0)), y, long ? W.nz * (o + (k || 0)) : a, { out: 0.04, outline: h > 0.5 });
+    put(len, 0.4, 0, 1.3, th.band, 0.06);
+    if (!long) return;
+    if (th.rv === 'bus') {
+      put(len, 0.18, 0, 0.75, th.band, 0.06);
+      const n = Math.floor((len - 1.6) / 1.9);
+      for (let i = 0; i < n; i++) put(1.4, 1.5, (i - (n - 1) / 2) * 1.9, 3.3, C.glass, 0.06);
+    } else {
+      [-0.3, 0.28].forEach(k => put(len * 0.2, 1.3, k * len, 3.2, C.glass, 0.06));
+      if (door) { put(1.5, 3.9, 0, 2.05, th.skin, 0.08); put(0.8, 0.9, 0, 3.2, C.glass, 0.06, 0.06); put(0.15, 0.35, 0.5, 2.0, C.gold, 0.1, 0.06); }   // the door
+    }
+  }
+  function wheel(p, x, z, r) {
+    const g = G(); g.position.set(x, r - 0.25, z); p.add(g);
+    cyl(g, r, r, 0.7, C.dark, 0, 0, 0, { rx: Math.PI / 2, seg: 22 });
+    cyl(g, r * 0.5, r * 0.5, 0.8, C.grey, 0, 0, 0, { rx: Math.PI / 2, seg: 16, out: 0.04 });
+  }
+  function chassis(b, R, th) {
+    const w = R.baseHz + T, kind = th.rv;
+    box(world, b.w, 0.7, 2 * w - 0.4, kind === 'bus' ? C.dark : C.grey, b.cx, R.y - 0.7, b.cz);
+    const at = kind === 'trailer' ? [-1.3, 1.3] : kind === 'van' ? [-b.w * 0.3] : [-b.w * 0.34, -b.w * 0.34 + 2.4];
+    at.forEach(x => [-1, 1].forEach(s => wheel(world, b.cx + x, b.cz + s * (w - 0.25), 1.05)));
+    [0, 1].forEach(i => box(world, 1.8, 0.25, 0.7, C.darkwood, R.cx, 0.9 - i * 0.65, b.z1 + 0.5 + i * 0.7));   // steps to the door
+  }
+  // What is in front (+x): the nose of a van, bus or motorhome, or the truck that pulls a trailer
+  function rvFront(th, b, R) {
+    const g = G(), d = 2 * (R.baseHz + T), y = R.y, c = th.skin;
+    const lamps = (x, h) => [-1, 1].forEach(s => cyl(g, 0.34, 0.34, 0.2, C.butter, x, h, s * d * 0.33, { rz: Math.PI / 2, seg: 14, glow: 0.3, out: 0.04 }));
+    const wheels = (x, k) => [-1, 1].forEach(s => wheel(g, x, s * (d / 2 - 0.25) * (k || 1), 1.05));
+    let len = 4;
+    if (th.rv === 'van') {
+      box(g, 2.6, 4.2, d, c, -0.7, y + 1.7, 0); box(g, 2.0, 2.2, d, c, 1.5, y + 0.6, 0);
+      box(g, 0.15, 1.9, d * 0.86, C.glass, 0.68, y + 2.7, 0); [-1, 1].forEach(s => box(g, 1.5, 1.4, 0.1, C.glass, -0.7, y + 2.8, s * (d / 2 + 0.03), { out: 0.04 }));
+      box(g, 4.6, 0.4, d + 0.14, th.band, 0.3, y + 1.0, 0, { outline: false });
+      box(g, 0.4, 0.5, d + 0.3, C.grey, 2.65, y - 0.5, 0); lamps(2.55, y + 0.7); wheels(1.1);
+    } else if (th.rv === 'bus') {
+      box(g, 2.2, 5, d, c, -0.9, y + 2.2, 0); box(g, 3.0, 2.5, d * 0.8, c, 1.7, y + 0.8, 0);
+      box(g, 0.15, 1.8, d * 0.86, C.glass, 0.28, y + 3.3, 0);
+      box(g, 0.15, 1.5, d * 0.5, C.dark, 3.27, y + 0.7, 0, { out: 0.04 });
+      box(g, 0.4, 0.5, d + 0.2, C.dark, 3.4, y - 0.5, 0); lamps(3.3, y + 0.9); wheels(1.7, 0.92);
+      const sign = cyl(g, 0.7, 0.7, 0.12, C.red, -0.6, y + 2.2, d / 2 + 0.25, { rx: Math.PI / 2, seg: 8 }); sign.rotation.y = Math.PI / 8;
+      cyl(g, 0.5, 0.5, 0.14, C.white, -0.6, y + 2.2, d / 2 + 0.27, { rx: Math.PI / 2, seg: 8, outline: false });
+      len = 4.4;
+    } else if (th.rv === 'motor') {
+      box(g, 3.2, 5.4, d, c, -0.5, y + 2.2, 0); box(g, 3.24, 0.4, d + 0.1, th.band, -0.5, y + 1.3, 0, { outline: false });
+      box(g, 0.15, 2.4, d * 0.88, C.glass, 1.15, y + 3.0, 0); [-1, 1].forEach(s => box(g, 1.7, 1.6, 0.1, C.glass, -0.4, y + 3.1, s * (d / 2 + 0.03), { out: 0.04 }));
+      box(g, 0.5, 0.6, d + 0.2, C.grey, 1.3, y - 0.4, 0); lamps(1.2, y + 0.6); wheels(-0.3);
+    } else {
+      box(g, 3.0, 0.3, 0.4, C.dark, -0.6, y - 0.8, 0);        // the tow bar
+      const k = C.coral, w = d * 0.72;
+      box(g, 7, 1.5, w, k, 4.6, 1.35, 0); box(g, 2.6, 1.7, w * 0.92, k, 4.9, 2.9, 0);
+      [-1, 1].forEach(s => box(g, 1.9, 1.0, 0.1, C.glass, 4.9, 3.0, s * (w * 0.46 + 0.03), { out: 0.04 }));
+      [3.57, 6.23].forEach(x => box(g, 0.1, 1.1, w * 0.78, C.glass, x, 3.0, 0, { out: 0.04 }));
+      box(g, 2.2, 0.1, w * 0.8, C.dark, 2.3, 2.12, 0, { outline: false });
+      [-1, 1].forEach(s => { [2.4, 6.8].forEach(x => wheel(g, x, s * (w / 2 - 0.1), 0.85)); cyl(g, 0.25, 0.25, 0.16, C.butter, 8.12, 1.5, s * w * 0.34, { rz: Math.PI / 2, seg: 12, glow: 0.3, out: 0.04 }); });
+      len = 3;
+    }
+    addDecor(g, b.x1 + len / 2 - 0.1, b.cz);
+  }
+  function campfire(x, z) {
+    const g = G();
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; ball(g, 0.32, i % 2 ? C.grey : 0xB9B6C6, Math.cos(a) * 1.05, 0, Math.sin(a) * 1.05, { sy: 0.8 }); }
+    [0.4, 1.6, 2.8].forEach(a => cyl(g, 0.15, 0.15, 1.5, C.brown, 0, 0.22, 0, { rz: Math.PI / 2, ry: a, seg: 8 }));
+    const fl = [[0, 0.55, 1.5, C.orange], [0.22, 0.38, 1.0, C.gold], [-0.2, 0.3, 0.8, C.coral]].map(([a, r, h, c]) => { const q = G(); cone(q, r, h, c, 0, h / 2, 0, { seg: 8, glow: 0.5, outline: false }).castShadow = false; q.position.set(a, 0.25, a * 0.6); g.add(q); return q; });
+    movers.push(t => fl.forEach((q, i) => { q.scale.set(1, 1 + Math.sin(t * Math.PI * 2 + i * 2) * 0.16 + Math.sin(t * Math.PI * 3 + i) * 0.1, 1); q.rotation.z = Math.sin(t * Math.PI + i * 2) * 0.1; }));
+    return addDecor(g, x, z, true);
+  }
+  function campchair(x, z, ry) {
+    const g = G(); g.rotation.y = ry;
+    box(g, 1.3, 0.15, 1.2, C.teal, 0, 0.85, 0); box(g, 1.3, 1.3, 0.15, C.teal, 0, 1.5, 0.6, { rx: 0.25 });
+    [[-0.6, -0.5], [0.6, -0.5], [-0.6, 0.5], [0.6, 0.5]].forEach(([a, c]) => cyl(g, 0.06, 0.06, 1.0, C.dark, a, 0.3, c, { seg: 6, outline: false }));
+    return addDecor(g, x, z, true);
+  }
+  function picnic(x, z) {
+    const g = G();
+    box(g, 3.4, 0.2, 1.6, C.wood, 0, 1.35, 0); [-1.5, 1.5].forEach(k => box(g, 3.4, 0.18, 0.6, C.brown, 0, 0.75, k));
+    [-1.1, 1.1].forEach(k => box(g, 0.2, 1.4, 2.6, C.darkwood, k, 0.5, 0));
+    cyl(g, 0.28, 0.22, 0.45, C.coral, 0.6, 1.68, 0.1); box(g, 0.9, 0.35, 0.6, C.red, -0.6, 1.62, 0);
+    return addDecor(g, x, z, true);
+  }
+  // The awning rolled out over the door, with lights along its edge
+  function canopy(x, z, y, c) {
+    const g = G(), top = y + 4.4, n = 7;
+    for (let i = 0; i < n; i++) box(g, 1, 0.12, 3.4, i % 2 ? C.white : c, i - (n - 1) / 2, top - 0.35, 1.7, { rx: 0.2, out: 0.04 });
+    [-1, 1].forEach(s => cyl(g, 0.08, 0.08, top - 0.5, C.grey, s * n * 0.48, (top - 0.7) / 2, 3.2, { seg: 8 }));
+    for (let i = 0; i < 6; i++) { const q = ball(g, 0.15, C.butter, (i - 2.5) * 1.15, top - 1.1 - (i % 2) * 0.12, 3.4, { glow: 0.5, outline: false }); q.castShadow = false; movers.push(t => q.scale.setScalar(1 + Math.sin(t * Math.PI + i * 1.3) * 0.25)); }
+    return addDecor(g, x, z);
+  }
+  function pine(x, z, s) {
+    const g = G();
+    cyl(g, 0.35, 0.45, 1.6, C.brown, 0, 0.6, 0);
+    [[2.0, 2.6, 2.4], [1.6, 2.3, 3.9], [1.1, 2.0, 5.3]].forEach(([r, h, y], i) => cone(g, r, h, i % 2 ? C.leaf : C.darkleaf, 0, y, 0, { seg: 9 }));
+    g.scale.setScalar(s);
+    return addDecor(g, x, z);
+  }
+  function cactus(x, z, s) {
+    const g = G();
+    cyl(g, 0.55, 0.6, 4, C.darkleaf, 0, 1.8, 0); ball(g, 0.55, C.darkleaf, 0, 3.8, 0);
+    [[-1, 1.9], [1, 2.6]].forEach(([k, y]) => { cyl(g, 0.32, 0.32, 1.1, C.darkleaf, k * 0.8, y, 0, { rz: Math.PI / 2 }); cyl(g, 0.32, 0.32, 1.3, C.darkleaf, k * 1.3, y + 0.55, 0); ball(g, 0.32, C.darkleaf, k * 1.3, y + 1.2, 0); });
+    ball(g, 0.25, C.pink, 0, 4.4, 0);
+    g.scale.setScalar(s);
+    return addDecor(g, x, z);
+  }
+  // A red rock arch, like the ones in the desert
+  function arch(x, z) {
+    const g = G();
+    add(g, new THREE.TorusGeometry(3, 1.0, 8, 18, Math.PI), C.terracotta, 0, 0.8, 0);
+    [-1, 1].forEach(s => box(g, 2.3, 2.0, 2.3, C.terracotta, s * 3, 0.5, 0));
+    return addDecor(g, x, z);
+  }
+  function peak(x, z, s) {
+    const g = G();
+    cone(g, 4, 8, C.lilac, 0, 3.7, 0, { seg: 7 }); cone(g, 1.55, 3.1, C.white, 0, 6.35, 0, { seg: 7 });
+    g.scale.setScalar(s);
+    return addDecor(g, x, z);
+  }
+  // The mast between the cabins: two sails that fill and ease, and a flag
+  function mast(x, z, y) {
+    const g = G();
+    g.position.y = y;
+    cyl(g, 0.22, 0.32, 17, C.brown, 0, 8.5, 0);
+    cyl(g, 0.15, 0.15, 9, C.brown, -4.3, H + 2.4, 0, { rz: Math.PI / 2, seg: 10 });
+    const tri = (pts, c) => { const s = new THREE.Shape(); s.moveTo(...pts[0]); s.quadraticCurveTo(...pts[1], ...pts[2]); s.lineTo(...pts[3]); s.lineTo(...pts[0]); return add(g, new THREE.ExtrudeGeometry(s, { depth: 0.12, bevelEnabled: false, curveSegments: 8 }), c, 0, 0, 0, { out: 0.05 }); };
+    const main = tri([[-8.6, H + 2.8], [-5.5, H + 7.5], [-0.35, 16], [-0.35, H + 2.8]], C.white);
+    const jib = tri([[8.2, H + 2.4], [4.2, H + 7.2], [0.35, 15], [0.35, H + 2.4]], C.butter);
+    const flag = G(); flag.position.y = 16.6; box(flag, 1.8, 0.9, 0.1, C.coral, 0.95, 0, 0, { out: 0.04 }); g.add(flag);
+    movers.push(t => { const k = Math.sin(t * Math.PI / 3); main.rotation.y = 0.06 + k * 0.05; jib.rotation.y = -0.06 - k * 0.05; flag.rotation.y = 0.3 + Math.sin(t * Math.PI) * 0.25; });
+    return addDecor(g, x, z);
+  }
+  // A white wave top that runs along the boat from front to back, then starts again
+  function crest(cx, cz, L, D, i) {
+    const m = box(world, 2.6, 0.12, 0.28, C.white, 0, -0.18, 0, { outline: false });
+    m.castShadow = false;
+    const side = i % 2 ? 1 : -1, z = cz + side * (D + 3 + (i * 5 % 16)), span = 2 * L + 34;
+    movers.push(t => { const k = (t / 24 + i * 0.37) % 1; m.position.set(cx + span / 2 - k * span, -0.18, z); m.scale.x = 0.05 + Math.sin(k * Math.PI); });
+  }
+  function islet(x, z) {
+    const g = G();
+    cyl(g, 3, 3.6, 0.7, C.butter, 0, -0.1, 0);
+    ball(g, 1.9, C.leaf, 0, 0.3, 0, { sy: 0.7 });
+    return addDecor(g, x, z, true);
+  }
+  // A gull that glides in a circle
+  function gull(cx, y, cz, r, i) {
+    const g = G(), wings = [];
+    ball(g, 0.4, C.white, 0, 0, 0, { sx: 1.7, sy: 0.8, out: 0.05 });
+    cone(g, 0.12, 0.35, C.orange, 0.8, 0, 0, { rz: -Math.PI / 2, seg: 6, out: 0.03 });
+    [-1, 1].forEach(s => { const w = G(); box(w, 0.6, 0.09, 1.5, C.grey, 0, 0, s * 0.85, { out: 0.04 }); w.position.y = 0.12; g.add(w); wings.push([w, s]); });
+    world.add(g);
+    movers.push(t => {
+      const a = t / 16 * Math.PI * 2 + i * 2.1;
+      g.position.set(cx + Math.cos(a) * r, y, cz + Math.sin(a) * r);
+      g.rotation.y = -a - Math.PI / 2;
+      wings.forEach(([w, s]) => { w.rotation.x = -s * (0.15 + Math.sin(t * Math.PI + i) * 0.35); });
+    });
+  }
   // A dolphin that swims a full ring round the island and leaps four times on the way
   function dolphin(cx, cz, rx, rz) {
     const d = G();
@@ -395,6 +600,38 @@
     } else if (p.ground === 'beach') {
       palm(cx - mx, cz - mz); palm(cx + mx, cz - mz + 2); palm(cx - mx + 1, cz + mz - 1);
       umbrella(cx + mx - 1, cz + mz - 2); umbrella(cx - 2, cz + mz);
+    } else if (p.ground === 'camp') {
+      const R0 = Object.values(rooms)[0], th = THEMES[R0.theme], z1 = b.z1;
+      rvFront(th, b, R0);
+      campfire(cx - 2, z1 + 5.5); campchair(cx - 4.6, z1 + 5.2, 1.2); campchair(cx + 0.6, z1 + 6, -1.1);
+      picnic(cx + b.w * 0.3, z1 + 5);
+      canopy(R0.cx, z1, R0.y, th.band);
+      if (p.spot === 'forest') {
+        [[-1, -1, 1.2], [-0.45, -1.1, 1], [0.15, -1, 1.3], [0.8, -1.1, 1.1], [-1, 0.9, 0.9]].forEach(([a, c, k]) => pine(cx + a * mx, cz + c * (mz + 1), k));
+        flowers(cx + mx, cz + mz);
+      } else if (p.spot === 'desert') {
+        cactus(cx - mx, cz - mz, 1.2); cactus(cx + mx * 0.4, cz - mz - 1, 0.9); cactus(cx - mx, cz + mz, 0.8);
+        arch(cx - mx * 0.25, cz - mz - 1);
+      } else if (p.spot === 'lake') {
+        cyl(world, 4.6, 4.6, 0.1, C.blue, cx - mx * 0.35, -0.22, cz - mz - 0.6, { outline: false, seg: 32, sz: 0.62 });
+        const duck = G(); ball(duck, 0.45, C.butter, 0, 0.2, 0, { sx: 1.3, sy: 0.8 }); ball(duck, 0.3, C.butter, 0.5, 0.65, 0); cone(duck, 0.1, 0.25, C.orange, 0.85, 0.62, 0, { rz: -Math.PI / 2, seg: 6, out: 0.03 });
+        world.add(duck);
+        movers.push(t => { const a = t / 16 * Math.PI * 2; duck.position.set(cx - mx * 0.35 + Math.cos(a) * 3, -0.15, cz - mz - 0.6 + Math.sin(a) * 1.6); duck.rotation.y = -a - Math.PI / 2; });
+        tree(cx + mx * 0.5, cz - mz, 1.1); tree(cx - mx, cz + mz, 0.9); flowers(cx + mx, cz + mz);
+      } else {
+        peak(cx - mx * 0.6, cz - mz - 1, 1); peak(cx + mx * 0.1, cz - mz - 1.6, 1.35); peak(cx + mx * 0.75, cz - mz - 0.6, 0.85);
+        pine(cx - mx - 1, cz + mz * 0.3, 0.8); pine(cx - mx, cz + mz, 1);
+      }
+    } else if (p.ground === 'boat') {
+      const y = Object.values(rooms)[0].y, L = b.w / 2 + 2.2, D = b.d / 2 + 2;
+      mast(cx, cz, y);
+      // a rail round the bow, and a winch
+      [[0.2, 0.93], [2.4, 0.72], [4.6, 0.4], [6.3, 0]].forEach(([a, k]) => (k ? [-1, 1] : [1]).forEach(s => { const g = G(); g.position.y = y - 0.2; cyl(g, 0.1, 0.1, 1.3, C.white, 0, 0.65, 0, { seg: 8 }); ball(g, 0.16, C.gold, 0, 1.35, 0, { out: 0.04 }); addDecor(g, cx + L + a, cz + s * k * (D - 0.8), true); }));
+      const winch = G(); winch.position.y = y - 0.15; cyl(winch, 0.45, 0.6, 0.9, C.gold, 0, 0.45, 0); cyl(winch, 0.65, 0.65, 0.2, C.brown, 0, 0.95, 0); addDecor(winch, cx + L + 2.6, cz, true);
+      for (let i = 0; i < 16; i++) crest(cx, cz, L, D, i);
+      islet(cx - L - 16, cz - D - 14); islet(cx + L + 12, cz - D - 20);
+      [0, 1, 2].forEach(i => gull(cx, y + 13 + i * 1.3, cz, 9 + i * 3, i));
+      dolphin(cx, cz, L + 15, D + 15);
     } else if (p.ground === 'island') {
       volcano(cx, cz - mz - 0.5);
       palm(cx - mx + 2, cz - mz + 3); palm(cx + mx - 2, cz - mz + 3); palm(cx - mx + 2, cz + mz - 3); palm(cx, cz + mz - 1);
@@ -475,7 +712,7 @@
     }
     if (info.zone === 'wall' || info.zone === 'outside') {
       const W = WALLS[p.wall];
-      const off = info.zone === 'outside' ? R.half + T + 0.12 : R.half;
+      const off = info.zone === 'outside' ? reach(R, W) + T + 0.12 : reach(R, W);
       const x = R.cx + (W.nx === 0 ? p.u : W.nx * off);
       const z = R.cz + (W.nx === 0 ? W.nz * off : p.u);
       return { x, y: R.y + (info.v || p.v), z, ry: info.zone === 'outside' ? W.ry + Math.PI : W.ry };
@@ -641,17 +878,17 @@
     const heldHit = heldObj ? !!ray.intersectObject(heldObj, true)[0] : false;
     const fp = new THREE.Vector3();
     const onFloor = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -A.y), fp);
-    const inside = A.half - 0.7;
+    const inX = A.hx - 0.7, inZ = A.hz - 0.7;
     let floor = null, otherRoom = null;
     if (onFloor) {
       const lx = fp.x - A.cx, lz = fp.z - A.cz;
-      if (Math.abs(lx) < A.half + 3 && Math.abs(lz) < A.half + 3) floor = { x: clamp(lx, -inside, inside), z: clamp(lz, -inside, inside) };
+      if (Math.abs(lx) < A.hx + 3 && Math.abs(lz) < A.hz + 3) floor = { x: clamp(lx, -inX, inX), z: clamp(lz, -inZ, inZ) };
     }
     // a tap on another room switches to it
     Object.values(rooms).forEach(R => {
       if (R === A) return;
       const p = new THREE.Vector3();
-      if (ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -R.y), p) && Math.abs(p.x - R.cx) < R.half + T && Math.abs(p.z - R.cz) < R.half + T) otherRoom = R.id;
+      if (ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -R.y), p) && Math.abs(p.x - R.cx) < R.hx + T && Math.abs(p.z - R.cz) < R.hz + T) otherRoom = R.id;
     });
     if (hit && hit.object.userData.roomId !== activeId) otherRoom = hit.object.userData.roomId;
     onTap({
@@ -669,11 +906,11 @@
     for (const side in A.walls) {
       if (A.walls[side].cut) continue;
       const W = WALLS[side];
-      const plane = new THREE.Plane(new THREE.Vector3(-W.nx, 0, -W.nz), A.half + W.nx * A.cx + W.nz * A.cz);
+      const plane = new THREE.Plane(new THREE.Vector3(-W.nx, 0, -W.nz), reach(A, W) + W.nx * A.cx + W.nz * A.cz);
       const p = new THREE.Vector3();
       if (!ray.ray.intersectPlane(plane, p)) continue;
       const u = W.nx === 0 ? p.x - A.cx : p.z - A.cz;
-      if (Math.abs(u) > A.half + 0.5 || p.y < A.y || p.y > A.y + H + 1) continue;
+      if (Math.abs(u) > along(A, W) + 0.5 || p.y < A.y || p.y > A.y + H + 1) continue;
       const d = p.distanceTo(ray.ray.origin);
       if (!best || d < best.d) best = { d, wall: side, u, v: p.y - A.y };
     }
@@ -682,13 +919,13 @@
       for (const side in A.walls) {
         if (A.walls[side].cut) continue;
         const W = WALLS[side];
-        const dist = A.half - (W.nx * floor.x + W.nz * floor.z);
+        const dist = reach(A, W) - (W.nx * floor.x + W.nz * floor.z);
         if (!near || dist < near.dist) near = { dist, wall: side, u: W.nx === 0 ? floor.x : floor.z, v: 2.8 };
       }
       best = near;
     }
     if (!best) return null;
-    return { wall: best.wall, u: clamp(best.u, -(A.half - 1.4), A.half - 1.4), v: clamp(best.v, 1.6, 3.6) };
+    return { wall: best.wall, u: clamp(best.u, -(along(A, WALLS[best.wall]) - 1.4), along(A, WALLS[best.wall]) - 1.4), v: clamp(best.v, 1.6, 3.6) };
   }
   // The outside face of a wall that faces the camera
   function outsideHit(A) {
@@ -696,17 +933,17 @@
     for (const side in A.walls) {
       const W = WALLS[side];
       if (frontness(W.nx, W.nz) <= 0) continue;
-      const off = A.half + T + 0.12;
+      const off = reach(A, W) + T + 0.12;
       const plane = new THREE.Plane(new THREE.Vector3(W.nx, 0, W.nz), -(off + W.nx * A.cx + W.nz * A.cz));
       const p = new THREE.Vector3();
       if (!ray.ray.intersectPlane(plane, p)) continue;
       const u = W.nx === 0 ? p.x - A.cx : p.z - A.cz;
-      if (Math.abs(u) > A.half + T + 0.5 || p.y < A.y - 0.5 || p.y > A.y + H + 0.5) continue;
+      if (Math.abs(u) > along(A, W) + T + 0.5 || p.y < A.y - 0.5 || p.y > A.y + H + 0.5) continue;
       const d = p.distanceTo(ray.ray.origin);
       if (!best || d < best.d) best = { d, wall: side, u, v: p.y - A.y };
     }
     if (!best) return null;
-    return { wall: best.wall, u: clamp(best.u, -(A.half - 1.2), A.half - 1.2), v: clamp(best.v, 1.4, 3.8) };
+    return { wall: best.wall, u: clamp(best.u, -(along(A, WALLS[best.wall]) - 1.2), along(A, WALLS[best.wall]) - 1.2), v: clamp(best.v, 1.4, 3.8) };
   }
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
