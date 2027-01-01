@@ -1,0 +1,23 @@
+/* Driving an RV (sections/drive.js) */
+.dvWrap { border: var(--line); border-radius: 24px; overflow: hidden; box-shadow: 0 4px 0 var(--ink); scroll-margin-top: 112px; }
+.dvMap, .dvRoad { display: block; width: 100%; height: auto; }
+.dvMap { max-height: 52vh; background: #EAF6E4; }
+.dvStop { cursor: pointer; }
+.dvStop.next circle { stroke-dasharray: 16 9; }
+.dvStop:focus { outline: none; }
+.dvStop:focus-visible circle { stroke: #EA7468; stroke-width: 10; }
+.dvCard { display: grid; gap: 10px; padding: 16px; background: #fff; border: var(--line); border-radius: 22px; }
+.dvRow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.levelBody .dvGo { background: var(--butter); }
+.dvRoad.moving .dvScenery { animation: dvScroll 5s linear infinite; }
+.dvRoad.moving .dvLine { stroke-dasharray: 30 30; animation: dvLine 0.5s linear infinite; }
+.dvRoad.moving .dvWheel { animation: dvSpin 0.7s linear infinite; }
+.dvRoad.moving .dvCar { animation: dvBump 0.6s ease-in-out infinite; }
+@keyframes dvScroll { to { transform: translateX(-800px); } }
+@keyframes dvLine { to { stroke-dashoffset: -60; } }
+@keyframes dvSpin { to { transform: rotate(360deg); } }
+@keyframes dvBump { 50% { transform: translateY(-4px); } }
+.dvPrize { width: 130px; height: 130px; margin: 0 auto; }
+.levelBody .dvAway { background: var(--mint); border-radius: 16px; padding: 12px; }
+@media (prefers-reduced-motion: reduce) { .dvRoad.moving * { animation: none !important; } }
+.levelBody:has(.dvCard) { width: min(600px, calc(100vw - 48px)); }     /* the same width on every screen of the trip */

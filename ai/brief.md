@@ -1,6 +1,6 @@
 # Athena's world — brief
 
-Updated 2027-01-01. Version 3.3.0. Design history is in `../schematic.md` and `../convo/`.
+Updated 2027-01-01. Version 3.4.0. Design history is in `../schematic.md` and `../convo/`.
 
 ## What it is now
 - A decorating game in plain HTML, CSS and JS. No build step. Three.js r128 is vendored.
@@ -9,6 +9,7 @@ Updated 2027-01-01. Version 3.3.0. Design history is in `../schematic.md` and `.
 - Places to buy (`AWAY`): Island, 200 credits, any time. Two rooms (`palmhut`, `lookout`) and a beach walk (`sections/beach.js`, key `beach`, an `OUTINGS` entry with no tab): eight finds to take or leave as the tide goes out, then a clock sum. 6 credits and a tide pool, once. Buying does not count towards opening Get a job.
 - Boat (`AWAY`), 250 credits: `cabin` and `bridge` (Wheelhouse), and Sail to the island (`sections/sail.js`, key `sail`): plan a compass route on a 7 × 6 chart, then sail it. Trips `buoy`, `reef`, `wind` (straight north is stopped by the wind; zigzag). Any safe route is right. 6 credits and a ship in a bottle, once. `v3.sail.trip` is the next trip.
 - RV homes (`AWAY`, `kind: 'rv'`): Camper van 60, Silver trailer 90, School bus home 150, Big motorhome 200 (`rvliving`, `rvbedroom`). Long rooms: `hx`, `hz` are half the inside; bigger means slide-outs (wider, not longer). `spot` picks the campsite. All share Pack for a trip (`sections/pack.js`, key `pack`): fit everything in the cupboard, three trips (`weekend`, `week`, `summer`), any way that fits is right. 6 credits and a toy camper, once.
+- Road trip (`sections/drive.js`, key `drive`): from any RV, plan a way on a road map of the four campsites, answer one miles sum, watch it drive. The RV stays there (`v3.away[rv].spot`, read by `spotOf`). Camping at all four (`v3.drive.visited`) wins a postcard board and 6 credits, once. Section context has `rv()`, `park(spot)` and `home(true)`.
 - Add new places at the end of `AWAY`: a save remembers the open place by its number.
 - Sections: Home decor and Learning center are always open. Retail therapy opens after the first place, Get a job after all places. Family life opens after the first place, Making friends after one Family life activity, Exploring the world after one friend.
 - Family life: `breakfast` (clue puzzles and a table sum), `teddy` (the child teaches two-digit carrying), `tune` (three takes, choose one, name it). 6 credits each, once.
@@ -27,6 +28,10 @@ Updated 2027-01-01. Version 3.3.0. Design history is in `../schematic.md` and `.
 - Bought places are in `v3.away[place] = { at, rooms }`, not in `world.rooms`: V1, V2 and 3.0.0 pass `v3` on untouched but drop rooms they do not know.
 - Tracker counts on the device: `athena.track.<player>`. The tutor's reading guide is in `ShimmyCane/Index`, `03 Projects/My Curiosities/planning/play_tracker.md`.
 - Job content lives twice: `bank/jobs_round1.json` and `JOB_STEPS` in `content.js`. Change both.
+
+## Checked on 2027-01-01 (3.4.0, headless Chromium)
+- At 390, 820 and 1180 px: trips of one and two roads, undo, a wrong sum, leaving mid-drive, all four campsites, two RVs parked apart, and the save through 3.3.0, 3.1.0, 3.0.0 and V1. RV, boat, island and unlock tests pass again. No errors.
+- Not checked: iPad and Safari.
 
 ## Checked on 2027-01-01 (3.3.0, headless Chromium)
 - At 390, 820 and 1180 px: buying all four RVs, every room, real taps landing within 0.15 units right to the ends of the bus, slide-outs, all three packing trips with and without help, a reload, and the save through 3.1.0, 3.0.0, V2 and V1. The island and boat tests pass again. No errors.

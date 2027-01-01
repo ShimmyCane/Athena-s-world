@@ -43,3 +43,9 @@ General 3-D lessons (cut-away camera, toon shading, vendoring Three.js) are in t
 - **Test taps with worked-out positions.** Guessed points on the screen missed the ends of a long room. Turning a room position into a screen position with the camera's own numbers checks the whole path.
 - **Say when help is not possible.** The packing helper solves from where the child is now. If that cannot work, it says to take something out, not just "try again".
 - **Use the real thing's own ideas.** An RV grows with slide-outs, and its sofa is also its bed. The game's rules got better by copying them.
+
+## From the road trip (3.4.0, 2027-01-01)
+
+- **Keep a new setting beside the old data.** Where an RV is parked sits next to its rooms in `v3.away`, which 3.3.0 already passed on untouched.
+- **A test selector for a word can match the version log.** `text=Leave it` found a hidden log line. Aim selectors inside the part being tested.
+- **A panel in a centred grid takes the width of its text.** The road picture changed size between screens until it got a width of its own.

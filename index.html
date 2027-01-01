@@ -6,7 +6,7 @@
   <title>Athena's world</title>
   <style>
     :root {
-      --paper: #FBF4EC;
+      --paper: #F8F4FB;
       --ink: #3b3a4a;
       --peach: #F9C8A8;
       --mint: #CDEFE0;
@@ -444,12 +444,13 @@
 
     @media print { .gear, .drawer, .errorsPanel { display: none !important; } }
   </style>
-  <link rel="stylesheet" href="sections/family.css?v=3.3.0">
-  <link rel="stylesheet" href="sections/friends.css?v=3.3.0">
-  <link rel="stylesheet" href="sections/explore.css?v=3.3.0">
-  <link rel="stylesheet" href="sections/beach.css?v=3.3.0">
-  <link rel="stylesheet" href="sections/sail.css?v=3.3.0">
-  <link rel="stylesheet" href="sections/pack.css?v=3.3.0">
+  <link rel="stylesheet" href="sections/family.css?v=3.4.0">
+  <link rel="stylesheet" href="sections/friends.css?v=3.4.0">
+  <link rel="stylesheet" href="sections/explore.css?v=3.4.0">
+  <link rel="stylesheet" href="sections/beach.css?v=3.4.0">
+  <link rel="stylesheet" href="sections/sail.css?v=3.4.0">
+  <link rel="stylesheet" href="sections/pack.css?v=3.4.0">
+  <link rel="stylesheet" href="sections/drive.css?v=3.4.0">
 </head>
 <body>
   <div class="pillRow">
@@ -580,6 +581,7 @@
       <label>Version log</label>
       <div>Now on version <span id="version"></span></div>
       <ul>
+        <li><b>3.4.0</b> 🗺️ Drive an RV to a new campsite: plan the way on a road map, work out the miles, and watch it drive there. It stays parked where you leave it. Visit all four campsites to win a postcard board.</li>
         <li><b>3.3.0</b> 🚐 Four RV homes to buy: a camper van (60), a silver trailer (90), a school bus home (150, it was the locked bus) and a big motorhome with two rooms (200). Each is parked somewhere different, with a campfire. Make one bigger and its slide-outs come out. New things: dinette, tiny kitchen, sofa bed, mini fridge, road map, string lights. 🎒 Pack for a trip: fit everything in the cupboard. It wins a toy camper.</li>
         <li><b>3.2.0</b> ⛵ The Boat can be bought (250 credits). It has a cabin and a wheelhouse, a sail, gulls and waves. New things: porthole, life ring, ship's bell, compass. Sail to the island: plan a route with compass directions, round the rocks and into the wind. It wins a ship in a bottle.</li>
         <li><b>3.1.0</b> 🏝️ The Island can be bought (200 credits). It has a palm hut and a lookout on a rock, a boat, a steaming mountain and a dolphin. New things: hammock, shell chime, sea chest, ship's wheel, lighthouse. 🐚 Beach walk: the tide goes out, and you choose what to take and what to leave. It wins a tide pool.</li>
@@ -649,22 +651,23 @@
     <button class="btn ghost" id="panelBack" type="button">🏠 Back to front page</button>
   </section>
 
-  <script src="lib/three.min.js?v=3.3.0"></script>
-  <script src="models.js?v=3.3.0"></script>
-  <script src="models3.js?v=3.3.0"></script>
-  <script src="world3d.js?v=3.3.0"></script>
-  <script src="content.js?v=3.3.0"></script>
-  <script src="people.js?v=3.3.0"></script>
-  <script src="tracker.js?v=3.3.0"></script>
-  <script src="sections/family.js?v=3.3.0"></script>
-  <script src="sections/friends.js?v=3.3.0"></script>
-  <script src="sections/explore.js?v=3.3.0"></script>
-  <script src="sections/beach.js?v=3.3.0"></script>
-  <script src="sections/sail.js?v=3.3.0"></script>
-  <script src="sections/pack.js?v=3.3.0"></script>
+  <script src="lib/three.min.js?v=3.4.0"></script>
+  <script src="models.js?v=3.4.0"></script>
+  <script src="models3.js?v=3.4.0"></script>
+  <script src="world3d.js?v=3.4.0"></script>
+  <script src="content.js?v=3.4.0"></script>
+  <script src="people.js?v=3.4.0"></script>
+  <script src="tracker.js?v=3.4.0"></script>
+  <script src="sections/family.js?v=3.4.0"></script>
+  <script src="sections/friends.js?v=3.4.0"></script>
+  <script src="sections/explore.js?v=3.4.0"></script>
+  <script src="sections/beach.js?v=3.4.0"></script>
+  <script src="sections/sail.js?v=3.4.0"></script>
+  <script src="sections/pack.js?v=3.4.0"></script>
+  <script src="sections/drive.js?v=3.4.0"></script>
   <script>
     // ---- Places, rooms and players. Edit these lists to change the game. ----
-    const VERSION = '3.3.0';
+    const VERSION = '3.4.0';
     // A place is a little world (ground) with one or more rooms. A room has a look (theme) and the things it needs.
     // cx, cz: where the room sits on the island; y: how high its floor is (the treehouse is up a tree).
     // The things are in models.js (ITEMS).
@@ -1065,12 +1068,15 @@
       return n;
     }
     const canOpen = i => i >= 0 && i < PLACES.length ? i < unlockedCount() : !!ALL_PLACES[i] && owns(ALL_PLACES[i].id);
+    // Where an RV is parked now: where it was last driven to (v3.away[rv].spot), else where it started
+    const SPOTS = ['forest', 'desert', 'lake', 'mountain'];
+    const spotOf = P => { const a = P.kind === 'rv' && legacy.v3 && legacy.v3.away && legacy.v3.away[P.id]; return a && SPOTS.includes(a.spot) ? a.spot : P.spot; };
     // Where the 3-D world gets the room sizes and siding
     const roomInfo = () => Object.fromEntries(place().rooms.map(r => [r.id, { big: rooms[r.id].big, siding: sidingOf(rooms[r.id]) }]));
     const sidingOf = R => Object.keys(R.pos).find(t => ITEMS[t].zone === 'siding' && R.pos[t].placed) || null;
     function showPlace() {
       if (!has3d) return;
-      World3D.showPlace(place(), roomInfo());
+      World3D.showPlace({ ...place(), spot: spotOf(place()) }, roomInfo());
       World3D.setActive(roomId);
     }
 
@@ -1305,7 +1311,8 @@
     };
     // Outings from a bought place: they work like a section but have no tab on the front page
     const OUTINGS = { beach: { id: 'beach', name: 'Beach walk', icon: '🐚', place: 'island' }, sail: { id: 'sail', name: 'Sail to the island', icon: '🧭', place: 'boat' },
-      pack: { id: 'pack', name: 'Pack for a trip', icon: '🎒', kind: 'rv' } };
+      pack: { id: 'pack', name: 'Pack for a trip', icon: '🎒', kind: 'rv' },
+      drive: { id: 'drive', name: 'Road trip', icon: '🗺️', kind: 'rv' } };
     const levelOf = id => LEVELS.find(l => l.id === id) || OUTINGS[id];
     let activeLevel = 'landing';
     // Lock rules (see convo v0.6): home and learning are open; the rest open with progress
@@ -1321,7 +1328,7 @@
       return false;
     }
     // ---- V3 sections (sections/*.js). Each keeps its own part of the save in v3[id]; v3[id].done lists finished activities. ----
-    const SECTION_KEYS = ['family', 'friends', 'world', 'beach', 'sail', 'pack'];
+    const SECTION_KEYS = ['family', 'friends', 'world', 'beach', 'sail', 'pack', 'drive'];
     const sectionData = id => {
       if (!legacy.v3 || typeof legacy.v3 !== 'object') legacy.v3 = {};
       const d = legacy.v3[id] = legacy.v3[id] && typeof legacy.v3[id] === 'object' ? legacy.v3[id] : {};
@@ -1341,7 +1348,13 @@
       thumb: itemId => has3d ? World3D.thumb(itemId) : '',
       sound: () => !!settings.sound,
       logError,
-      home: () => openLevel('home'),
+      home(outside) { openLevel('home'); if (outside && has3d) { World3D.resetView(); World3D.setOutside(true); render(); scrollTo(0, 0); } },
+      rv: () => place().kind === 'rv' && owns(place().id) ? { id: place().id, name: place().name, theme: place().rooms[0].theme, spot: spotOf(place()) } : null,
+      park(spot) {                                           // the RV that is open drives to a campsite
+        if (place().kind !== 'rv' || !owns(place().id) || !SPOTS.includes(spot)) return;
+        legacy.v3.away[place().id].spot = spot;
+        saveGame(); showPlace(); render();
+      },
       // Finish an activity: pays the first time only. Returns true the first time.
       finish(act, pay, itemId) {
         const d = sectionData(id), first = !d.done.includes(act);
@@ -1791,6 +1804,7 @@
         return b;
       }) : []));
       if (place().walk) { const b = button(place().walk.label); b.classList.add('forSale'); b.onclick = () => openLevel(place().walk.id); $('roomPick').append(b); }
+      if (place().kind === 'rv') { const b = button('🗺️ Drive somewhere new'); b.classList.add('forSale'); b.onclick = () => openLevel('drive'); $('roomPick').append(b); }
       const list = decorateList();
       const groups = [['Inside', list.filter(t => ITEMS[t].zone === 'floor' || ITEMS[t].zone === 'wall')],
                       ['Outside', list.filter(t => ITEMS[t].zone === 'outside')],

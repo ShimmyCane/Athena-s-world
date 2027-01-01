@@ -848,6 +848,22 @@
     return g;
   }
 
+  // Four postcards on a cork board, one from each campsite (3.4.0)
+  function postcards() {
+    const g = G();
+    box(g, 2.8, 2.2, 0.14, C.brown, 0, 0, 0.07); box(g, 2.5, 1.9, 0.05, C.hay, 0, 0, 0.16, FLAT);
+    const card = (x, y, sky, tilt) => { const c = group(g, x, y, 0.2); c.rotation.z = tilt; box(c, 1.05, 0.75, 0.05, C.white, 0, 0, 0, { out: 0.035 }); box(c, 0.92, 0.62, 0.02, sky, 0, 0, 0.035, FLAT); bead(c, 0.07, C.red, 0, 0.34, 0.08, { out: 0.02 }); return c; };
+    const a = card(-0.6, 0.45, C.sky, 0.07);
+    [-0.22, 0.2].forEach(x => cone(a, 0.17, 0.42, C.darkleaf, x, -0.06, 0.08, { seg: 5, outline: false }));
+    const b = card(0.62, 0.48, C.peach, -0.06);
+    box(b, 0.12, 0.42, 0.06, C.darkleaf, 0, -0.08, 0.08, FLAT); box(b, 0.3, 0.1, 0.06, C.darkleaf, 0.08, 0, 0.08, FLAT);
+    const c = card(-0.58, -0.45, C.mint, -0.05);
+    bead(c, 0.3, C.blue, 0, -0.14, 0.05, { sx: 1.35, sy: 0.55, sz: 0.15, outline: false }); bead(c, 0.09, C.butter, 0.1, -0.08, 0.12, { out: 0.02 });
+    const d = card(0.6, -0.43, C.sky, 0.06);
+    cone(d, 0.3, 0.46, C.lilac, -0.08, -0.07, 0.08, { seg: 4, outline: false }); cone(d, 0.12, 0.18, C.white, -0.08, 0.08, 0.14, { seg: 4, outline: false });
+    return g;
+  }
+
   const floor = (emoji, label, build, motion) => Object.assign({ emoji, label, zone: 'floor', build }, motion || {});
   Object.assign(window.ITEMS, {
     framedsong: { emoji: '🎼', label: 'framed song', zone: 'wall', build: framedsong },
@@ -897,6 +913,7 @@
     })),
     telescope: floor('🔭', 'telescope', telescope, moving(12, (p, t, L) => { p.turn.rotation.y = (t % L) / L * TAU; })),
     // RVs
+    postcards: { emoji: '📮', label: 'postcard board', zone: 'wall', build: postcards },
     dinette: floor('🍽️', 'dinette', dinette),
     kitchenette: floor('🍳', 'tiny kitchen', kitchenette, moving(3, (p, t, L) => {
       p.steam.forEach((q, i) => { const k = ((t % L) / L + i / 3) % 1; q.position.set(0.85 + Math.sin(k * 6) * 0.1, 2.45 + k * 1.1, 0); q.scale.setScalar(0.05 + Math.sin(k * PI)); });
